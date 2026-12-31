@@ -288,19 +288,23 @@ class Updates(private val core: Core) {
             return 0
         }
 
-        // TwinDesk-2.0.0-full.apk for the full build; TwinDesk-2.0.0.apk for the standard one. The
+        // Liguni-Link or TwinDesk: a phone APK starts with its version after the product name. The
         // version starts with a digit, which keeps the TV asset (TwinDesk-TV-2.0.0.apk, another
         // package) out whichever order the release lists its assets in.
         internal fun pickApk(assets: org.json.JSONArray?, full: Boolean): Apk? {
             if (assets == null) return null
+            var legacy: Apk? = null
             for (i in 0 until assets.length()) {
                 val a = assets.optJSONObject(i) ?: continue
                 val name = a.optString("name")
                 val url = a.optString("browser_download_url")
-                if (url.isEmpty() || !Regex("^TwinDesk-\\d.*\\.apk$", RegexOption.IGNORE_CASE).matches(name)) continue
-                if (name.endsWith("-full.apk", true) == full) return Apk(name, url, a.optLong("size"), a.optString("digest"))
+                if (url.isEmpty() || !Regex("^(?:Liguni-Link|TwinDesk)-\\d.*\\.apk$", RegexOption.IGNORE_CASE).matches(name)) continue
+                if (name.endsWith("-full.apk", true) != full) continue
+                val apk = Apk(name, url, a.optLong("size"), a.optString("digest"))
+                if (name.startsWith("Liguni-Link-", true)) return apk
+                if (legacy == null) legacy = apk
             }
-            return null
+            return legacy
         }
     }
 }

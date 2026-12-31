@@ -2461,6 +2461,8 @@
   "Type on the other computer": "Auf dem anderen Computer tippen",
   "Use the phone as a touchpad": "Smartphone als Touchpad verwenden",
   "Air mouse": "Air Mouse",
+  "Touchpad": "Touchpad",
+  "Presentation": "Präsentation",
   "Present slides": "Folien präsentieren",
   "Deck: buttons on the phone for the computer": "Deck: Tasten auf dem Smartphone für den Computer",
   "Open the Deck": "Deck öffnen",
@@ -4828,4 +4830,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Bildschirme, Ton, Dateien, Maus und Tastatur nutzen alle den TCP-Port, für Netzwerke, die nur einen öffnen. Auf dem Computer einschalten, mit dem sich die anderen verbinden. Etwas langsamer. Neustart nötig",
   "Use 80, 443 or a number from 1024 to 65535": "80, 443 oder eine Zahl von 1024 bis 65535 verwenden",
   "Port {port} can’t be used here. Use another one": "Port {port} kann hier nicht verwendet werden. Bitte einen anderen verwenden",
+  "Computer key": "Computerschlüssel",
+  "Relay computer ID": "Computer-ID am Relay"
 });

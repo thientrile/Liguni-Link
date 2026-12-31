@@ -15,13 +15,13 @@ const body = Buffer.from('PK fake apk '.repeat(1000));
 const sha = crypto.createHash('sha256').update(body).digest('hex');
 const stream = (buf) => ({ getReader() { let done = false; return { read: async () => (done ? { done: true } : (done = true, { done: false, value: buf })) }; } });
 
-function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body } = {}) {
+function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body, name = 'TwinDesk-3.3.3-full.apk' } = {}) {
   const calls = [];
   const fetch = async (url) => {
     calls.push(url);
     if (url.includes('/releases/tags/')) {
       if (!release) return { ok: false, status: 404 };
-      return { ok: true, status: 200, json: async () => ({ assets: [{ name: 'TwinDesk-3.3.3-full.apk', digest, size: data.length, browser_download_url: 'https://dl/full.apk' }] }) };
+      return { ok: true, status: 200, json: async () => ({ assets: [{ name, digest, size: data.length, browser_download_url: 'https://dl/full.apk' }] }) };
     }
     return { ok: true, status: 200, headers: { get: () => String(data.length) }, body: stream(data) };
   };
@@ -55,6 +55,11 @@ function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body } = {
     assert.strictEqual(await fullApk({ ...none, fetch }), got);
     assert.ok(fallback.calls[0].endsWith('/releases/tags/v3.3.3'));
   }
+
+  const branded = fakeFetch({ name: 'Liguni-Link-3.3.3-full.apk' });
+  const brandedCache = path.join(base, 'branded-cache');
+  const downloaded = await fullApk({ ...none, cacheDir: brandedCache, fetch: branded.fetch });
+  assert.ok(fs.readFileSync(downloaded).equals(body));
 
   const vendor = path.join(base, 'vendor.apk');
   fs.writeFileSync(vendor, 'x');

@@ -2468,6 +2468,8 @@
   "Type on the other computer": "Type on the other computer",
   "Use the phone as a touchpad": "Use the phone as a touchpad",
   "Air mouse": "Air mouse",
+  "Touchpad": "Touchpad",
+  "Presentation": "Presentation",
   "Present slides": "Present slides",
   "Deck: buttons on the phone for the computer": "Deck: buttons on the phone for the computer",
   "Open the Deck": "Open the Deck",
@@ -4830,4 +4832,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart",
   "Use 80, 443 or a number from 1024 to 65535": "Use 80, 443 or a number from 1024 to 65535",
   "Port {port} can’t be used here. Use another one": "Port {port} can’t be used here. Use another one",
+  "Computer key": "Computer key",
+  "Relay computer ID": "Relay computer ID"
 });

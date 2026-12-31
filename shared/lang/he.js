@@ -2452,6 +2452,8 @@
   "Type on the other computer": "הקלדה במחשב השני",
   "Use the phone as a touchpad": "שימוש בטלפון כמשטח מגע",
   "Air mouse": "עכבר אוויר",
+  "Touchpad": "משטח מגע",
+  "Presentation": "מצגת",
   "Present slides": "הצגת שקופיות",
   "Deck: buttons on the phone for the computer": "Deck: כפתורים בטלפון לשליטה במחשב",
   "Open the Deck": "פתיחת Deck",
@@ -4836,4 +4838,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "מסכים, צליל, קבצים, עכבר ומקלדת משתמשים כולם ביציאת ה-TCP, לרשתות שפותחות רק אחת. יש להפעיל במחשב שאליו האחרים מתחברים. מעט איטי יותר. נדרשת הפעלה מחדש",
   "Use 80, 443 or a number from 1024 to 65535": "יש להשתמש ב-80, ב-443 או במספר בין 1024 ל-65535",
   "Port {port} can’t be used here. Use another one": "אי אפשר להשתמש כאן ביציאה {port}. יש לבחור אחרת",
+  "Computer key": "מפתח המחשב",
+  "Relay computer ID": "מזהה המחשב בממסר"
 });

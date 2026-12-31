@@ -20,6 +20,7 @@
     mac: ['TwinDesk for Mac', 'Everything',
       'One edition with everything a Mac can do. Touch ID on this Mac can unlock TwinDesk Professional computers.'],
   };
+  const NAMES = { std: 'Liguni Link', pro: 'Liguni Link Pro', proLinux: 'Liguni Link Pro', portable: 'Liguni Link Portable' };
   const LISTS = { win: ['std', 'pro', 'portable'], linux: ['std', 'proLinux'], mac: ['mac', 'pro'] }; // the Store's copy is Standard
 
   UI.editions = (platform) => {
@@ -30,7 +31,8 @@
       const [name, kind, desc] = EDITIONS[k];
       const here = el('span', { class: 'pill', text: t('This copy') });
       const get = UI.button(t('Download'), () => UI.api && UI.api.openLink && UI.api.openLink('releases'), 'small');
-      const row = UI.row(name, '', [here, get], { literal: true });
+      const label = platform === 'mac' ? name : NAMES[k];
+      const row = UI.row(label, '', [here, get], { literal: true });
       // The name stays English (a product name); what it is is translated.
       row.setHint((k === 'mac' ? t('For this Mac') : k.startsWith('pro') ? t('Free, for Windows and Linux') : t(kind)) + ' · ' + t(desc));
       rows[k] = { row, here, get };

@@ -94,6 +94,8 @@ jobs:
         with:
           name: twindesk-android
           path: android/dist/TwinDesk-*.apk
+          if-no-files-found: error
+          overwrite: true
 
       # Straight onto the release, no download and re-upload.
       - name: Upload to the release
@@ -102,4 +104,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --draft --target main --title "${{ inputs.tag }}" --notes "" || true
-          gh release upload "${{ inputs.tag }}" android/dist/TwinDesk-*.apk --clobber
+          assets=(android/dist/TwinDesk-*.apk)
+          if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+            for i in "${!assets[@]}"; do
+              file="${assets[i]}"
+              branded="${file/TwinDesk-/Liguni-Link-}"
+              # Existing Android updaters require the old filename for phone APKs.
+              if [[ "${file##*/}" == TwinDesk-[0-9]*.apk ]]; then
+                cp -- "$file" "$branded"
+                assets+=("$branded")
+              else
+                mv -- "$file" "$branded"
+                assets[i]="$branded"
+              fi
+            done
+          fi
+          gh release upload "${{ inputs.tag }}" "${assets[@]}" --clobber

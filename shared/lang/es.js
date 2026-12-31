@@ -2461,6 +2461,8 @@
   "Type on the other computer": "Escribir en el otro equipo",
   "Use the phone as a touchpad": "Usar el teléfono como touchpad",
   "Air mouse": "Ratón aéreo",
+  "Touchpad": "Touchpad",
+  "Presentation": "Presentación",
   "Present slides": "Presentar diapositivas",
   "Deck: buttons on the phone for the computer": "Deck: botones en el teléfono para el equipo",
   "Open the Deck": "Abrir el Deck",
@@ -4828,4 +4830,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Pantallas, sonido, archivos, ratón y teclado usan el puerto TCP, para redes que solo abren uno. Actívalo en el ordenador al que se conectan los demás. Algo más lento. Requiere reiniciar",
   "Use 80, 443 or a number from 1024 to 65535": "Usa 80, 443 o un número del 1024 al 65535",
   "Port {port} can’t be used here. Use another one": "El puerto {port} no se puede usar aquí. Usa otro",
+  "Computer key": "Clave del ordenador",
+  "Relay computer ID": "ID del ordenador en el relé"
 });

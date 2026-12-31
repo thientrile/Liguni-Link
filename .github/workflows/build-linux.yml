@@ -132,6 +132,8 @@ jobs:
         with:
           name: twindesk-linux-${{ matrix.arch }}
           path: linux/dist/TwinDesk-*
+          if-no-files-found: error
+          overwrite: true
 
       # Straight onto the release, no download and re-upload.
       - name: Upload to the release
@@ -141,7 +143,15 @@ jobs:
         run: |
           pre=""; [ "${{ inputs.edition }}" = full-kvm ] && pre="--prerelease"
           gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --draft $pre --target main --title "${{ inputs.tag }}" --notes "" || true
-          gh release upload "${{ inputs.tag }}" linux/dist/TwinDesk-*.AppImage linux/dist/TwinDesk-*.deb --clobber
+          assets=(linux/dist/TwinDesk-*.AppImage linux/dist/TwinDesk-*.deb)
+          if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+            for i in "${!assets[@]}"; do
+              file="${assets[i]}"
+              assets[i]="${file/TwinDesk-/Liguni-Link-}"
+              mv -- "$file" "${assets[i]}"
+            done
+          fi
+          gh release upload "${{ inputs.tag }}" "${assets[@]}" --clobber
 
   # Build once per tagged Full KVM run, after the amd64 .deb is on the release.
   arch-full-kvm:

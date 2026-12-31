@@ -6,9 +6,9 @@ Download [Liguni Link Pro](https://github.com/thientrile/Liguni-Link/releases) f
 
 | Device | Install |
 | --- | --- |
-| Windows | Run the `TwinDesk-FullKVM-Setup` installer for your architecture. |
-| Linux | Install the matching `TwinDesk-FullKVM` DEB or run the AppImage. Arch can install the Full KVM package from the same release. |
-| Android | Install the `TwinDesk-*-full.apk` on your phone or tablet. A different signing key requires removing the old APK first. Back up what you can and pair again after installation. |
+| Windows | Run the `Liguni-Link-FullKVM-Setup` installer for your architecture. |
+| Linux | Install the matching `Liguni-Link-FullKVM` DEB or run the AppImage. Arch can install the Full KVM package from the same release. |
+| Android | Install the `Liguni-Link-*-full.apk` on your phone or tablet. A different signing key requires removing the old APK first. Back up what you can and pair again after installation. |
 
 Liguni Link can check for updates in **About** after the initial installation.
 The [upstream TwinDesk releases](https://github.com/InukaAsith/TwinDesk/releases) provide the macOS, iOS and Android TV apps mentioned below.

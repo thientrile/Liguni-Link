@@ -96,13 +96,26 @@ jobs:
             windows/dist/TwinDesk-FullKVM-Setup-*.exe
             windows/dist/TwinDesk-Portable-*.exe
           if-no-files-found: error
+          overwrite: true
 
       - name: Upload to the release
+        if: inputs.tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           pre=""; [ "${{ inputs.edition }}" = full-kvm ] && pre="--prerelease"
           gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --draft $pre --target main --title "${{ inputs.tag }}" --notes ""
-          if [ "${{ inputs.edition }}" = full-kvm ]; then gh release upload "${{ inputs.tag }}" windows/dist/TwinDesk-FullKVM-Setup-*.exe --clobber
-          else gh release upload "${{ inputs.tag }}" windows/dist/TwinDesk-Setup-*.exe windows/dist/TwinDesk-Portable-*.exe --clobber; fi
+          if [ "${{ inputs.edition }}" = full-kvm ]; then
+            assets=(windows/dist/TwinDesk-FullKVM-Setup-*.exe)
+          else
+            assets=(windows/dist/TwinDesk-Setup-*.exe windows/dist/TwinDesk-Portable-*.exe)
+          fi
+          if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+            for i in "${!assets[@]}"; do
+              file="${assets[i]}"
+              assets[i]="${file/TwinDesk-/Liguni-Link-}"
+              mv -- "$file" "${assets[i]}"
+            done
+          fi
+          gh release upload "${{ inputs.tag }}" "${assets[@]}" --clobber

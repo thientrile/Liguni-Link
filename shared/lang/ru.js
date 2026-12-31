@@ -2467,6 +2467,8 @@
   "Type on the other computer": "Печатать на другом компьютере",
   "Use the phone as a touchpad": "Телефон как тачпад",
   "Air mouse": "Аэромышь",
+  "Touchpad": "Сенсорная панель",
+  "Presentation": "Презентация",
   "Present slides": "Показ слайдов",
   "Deck: buttons on the phone for the computer": "Панель кнопок: кнопки на телефоне для компьютера",
   "Open the Deck": "Открыть панель кнопок",
@@ -4830,4 +4832,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Экраны, звук, файлы, мышь и клавиатура идут через порт TCP, для сетей, где открыт только один. Включите на компьютере, к которому подключаются остальные. Немного медленнее. Нужен перезапуск",
   "Use 80, 443 or a number from 1024 to 65535": "Укажите 80, 443 или число от 1024 до 65535",
   "Port {port} can’t be used here. Use another one": "Порт {port} здесь использовать нельзя. Укажите другой",
+  "Computer key": "Ключ компьютера",
+  "Relay computer ID": "ID компьютера на ретрансляторе"
 });
