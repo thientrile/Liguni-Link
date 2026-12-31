@@ -18,12 +18,11 @@ class PhoneCalendar(private val core: Core) {
     private val main = Handler(Looper.getMainLooper())
     private val day = 86_400_000L
     private var reading = false
-    private fun key(id: String, fp: String) = "calendar.share.$id.$fp"
 
     fun allowed() = core.ctx.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
-    fun shares(host: Host) = core.store.flag(key(host.id, host.fp), false)
+    fun shares(host: Host) = core.store.flag(core.store.calendarShareKey(host.id, host.fp), false)
     fun setShares(host: Host, enabled: Boolean) {
-        core.store.setFlag(key(host.id, host.fp), enabled)
+        core.store.setFlag(core.store.calendarShareKey(host.id, host.fp), enabled)
         core.changed()
     }
 
@@ -36,20 +35,25 @@ class PhoneCalendar(private val core: Core) {
         }
         val from = request.optLong("from", -1)
         val to = request.optLong("to", -1)
-        val permission = key(route.id, route.fp)
+        val wallFrom = request.optLong("wallFrom", -1)
+        val wallTo = request.optLong("wallTo", -1)
+        val now = System.currentTimeMillis()
+        val permission = core.store.calendarShareKey(route.id, route.fp)
         val why = when {
             !core.store.flag(permission, false) -> "off"
             !allowed() -> "permission"
             core.calendarAway(request) -> "away"
             core.link.ble -> "bluetooth"
-            reading || from < 0 || to <= from || to > 253_402_300_799_999L || to - from > 50 * day -> "read"
+            from < now - 366 * day || to > now + 366 * day || to <= from || to - from > 50 * day ||
+                wallFrom !in (from - day)..(from + day) || wallTo !in (to - day)..(to + day) || wallTo <= wallFrom -> "range"
+            reading -> "read"
             else -> ""
         }
         if (why.isNotEmpty()) { reply("error", why); return }
 
         reading = true
         core.bg.execute {
-            val events = runCatching { read(from, to) }.getOrNull()
+            val events = runCatching { read(from, to, wallFrom, wallTo) }.getOrNull()
             main.post {
                 reading = false
                 when {
@@ -64,12 +68,12 @@ class PhoneCalendar(private val core: Core) {
         }
     }
 
-    private fun read(from: Long, to: Long): JSONArray {
+    private fun read(from: Long, to: Long, wallFrom: Long, wallTo: Long): JSONArray {
         val uri = Instances.CONTENT_URI.buildUpon().apply {
             ContentUris.appendId(this, (from - day).coerceAtLeast(0))
             ContentUris.appendId(this, to + day)
         }.build()
-        val fields = arrayOf(Instances.TITLE, Instances.EVENT_LOCATION, Instances.BEGIN, Instances.END, Instances.ALL_DAY)
+        val fields = arrayOf(Instances.TITLE, Instances.EVENT_LOCATION, Instances.BEGIN, Instances.END, Instances.ALL_DAY, Instances.EVENT_ID)
         val out = JSONArray()
         val cursor = checkNotNull(core.ctx.contentResolver.query(
             uri, fields, "${Instances.VISIBLE}=1 AND (${Instances.STATUS} IS NULL OR ${Instances.STATUS}<>?)",
@@ -80,9 +84,12 @@ class PhoneCalendar(private val core: Core) {
                 val start = it.getLong(2)
                 val end = it.getLong(3)
                 val allDay = it.getInt(4) != 0
-                if (!allDay && (start >= to || maxOf(start + 1, end) <= from)) continue
+                val a = if (allDay) wallFrom else from
+                val b = if (allDay) wallTo else to
+                if (start >= b || maxOf(start + 1, end) <= a) continue
                 out.put(JSONObject().put("title", it.getString(0).orEmpty().take(160))
                     .put("place", it.getString(1).orEmpty().take(80))
+                    .put("id", it.getString(5))
                     .put("start", start).put("end", maxOf(start, end)).put("day", allDay))
             }
         }

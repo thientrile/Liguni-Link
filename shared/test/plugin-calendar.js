@@ -16,7 +16,8 @@ const { PluginServices } = require('../plugin-services');
       assert.equal(id, 'android');
       receive({ ...answer, ref: msg.ref }, 'ios');
       receive({ ...answer, ref: 'other' }, id);
-      receive({ ...answer, ref: msg.ref }, id);
+      const payload = typeof answer === 'function' ? answer(msg) : answer;
+      receive({ ...payload, ref: msg.ref }, id);
       return true;
     },
   }) });
@@ -27,5 +28,8 @@ const { PluginServices } = require('../plugin-services');
   await assert.rejects(calendar.events(from, to + 50 * 86400000, 'android'), /date range/);
   answer = { error: 'off' };
   await assert.rejects(calendar.events(from, to, 'android'), /Allow calendar sharing/);
+  const spanning = { id: '1', title: 'Spanning', start: from, end: to + 86400000 };
+  answer = (m) => m.to - m.from > 86400000 ? { error: 'many' } : { events: [spanning] };
+  assert.equal((await calendar.events(from, to + 86400000, 'android')).length, 1);
   console.log('plugin calendar: Android routing, range, field filtering and consent errors passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
