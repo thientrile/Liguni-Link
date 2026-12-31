@@ -14,7 +14,9 @@ import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import com.twindesk.android.msg
 import org.json.JSONObject
 
@@ -30,7 +32,12 @@ class WebHost(ctx: Context, page: String, private val tv: Tv) {
     val view: WebView = WebView(ctx).apply {
         settings.javaScriptEnabled = true
         settings.mediaPlaybackRequiresUserGesture = false
-        settings.allowFileAccess = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
+        settings.blockNetworkLoads = true
+        webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+        }
         settings.domStorageEnabled = false
         setBackgroundColor(android.graphics.Color.BLACK)
         webChromeClient = object : WebChromeClient() {

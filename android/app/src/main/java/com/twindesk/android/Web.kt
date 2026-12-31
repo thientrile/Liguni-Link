@@ -16,7 +16,9 @@ import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import org.json.JSONObject
 
 class WebHost(ctx: Context, page: String, private val core: Core, private val over: Boolean = false, private val onEvent: (String, JSONObject?) -> Unit = { _, _ -> }) {
@@ -36,7 +38,12 @@ class WebHost(ctx: Context, page: String, private val core: Core, private val ov
         layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
         settings.javaScriptEnabled = true
         settings.mediaPlaybackRequiresUserGesture = false
-        settings.allowFileAccess = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
+        settings.blockNetworkLoads = true
+        webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+        }
         settings.domStorageEnabled = false
         setBackgroundColor(if (over) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK)
         isFocusable = true
