@@ -13,10 +13,14 @@ debug keystore passwords. Keep an encrypted backup in the private signing
 repository and use the same key on every release. An in-place update of an
 existing APK requires a compatible signing key.
 
-Run **Release Liguni Link Pro** from `main`. The tag comes from the version in
-the source. After the Windows, Linux (including Arch), and Android jobs succeed,
-the workflow publishes the prerelease. A failed build leaves the release as a
-draft. To retry that draft, rerun the workflow from the same commit.
+Merge a version bump into `main` to start **Release Liguni Link Pro**
+automatically. The workflow reads the version from `windows/package.json` and
+checks that Linux and Android use the same version. It skips an already
+published version. You can also start it manually from `main`.
+
+After the Windows, Linux (including Arch), and Android jobs succeed, the workflow
+publishes the prerelease. A failed build leaves the release as a draft. To retry
+that draft, rerun the failed workflow from the same commit.
 
 ## Switch devices
 
