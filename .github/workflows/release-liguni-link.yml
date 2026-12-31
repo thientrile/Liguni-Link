@@ -61,7 +61,8 @@ jobs:
           fi
 
           ref="refs/tags/$tag"
-          existing=$(git ls-remote --tags origin "$ref" "$ref^{}" | tail -n 1 | cut -f 1)
+          existing=$(git ls-remote --tags origin "$ref" "$ref^{}" |
+            awk -v ref="$ref" '$2 == ref { tag = $1 } $2 == ref "^{}" { peeled = $1 } END { print (peeled != "" ? peeled : tag) }')
           if [ -z "$existing" ] && [ -n "$release" ]; then
             existing=$(jq -er '.targetCommitish' <<< "$release")
           fi
@@ -161,14 +162,16 @@ jobs:
 
           ref="refs/tags/$TAG"
           repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          existing=$(git ls-remote --tags "$repo" "$ref" "$ref^{}" | tail -n 1 | cut -f 1)
+          existing=$(git ls-remote --tags "$repo" "$ref" "$ref^{}" |
+            awk -v ref="$ref" '$2 == ref { tag = $1 } $2 == ref "^{}" { peeled = $1 } END { print (peeled != "" ? peeled : tag) }')
           if [ -z "$existing" ]; then
             if [ -n "$release" ]; then
               jq -e --arg sha "$GITHUB_SHA" '.targetCommitish == $sha' <<< "$release" >/dev/null
             fi
             # Bind the tag to the build even if another publisher attempts to create it.
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$GITHUB_SHA" --silent || true
-            existing=$(git ls-remote --tags "$repo" "$ref" "$ref^{}" | tail -n 1 | cut -f 1)
+            existing=$(git ls-remote --tags "$repo" "$ref" "$ref^{}" |
+              awk -v ref="$ref" '$2 == ref { tag = $1 } $2 == ref "^{}" { peeled = $1 } END { print (peeled != "" ? peeled : tag) }')
           fi
           if [ "$existing" != "$GITHUB_SHA" ]; then
             echo "::error::$TAG targets a different commit"
