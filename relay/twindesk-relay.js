@@ -8,13 +8,11 @@
 // session (the computer's pinned certificate and the pairing's token), so this relay can't read
 // it, change it or tell which devices they are; it never writes anything to disk.
 //
-//   node twindesk-relay.js [--port 47100] [--key <secret>] [--host 0.0.0.0]
-//   (or RELAY_PORT, RELAY_KEY, RELAY_HOST in the environment)
-// --key: only devices given the same key may use it (set it in TwinDesk with the address).
-// Node 16 or later; no packages. Wire: shared/relay.js.
+// Deployment and credentials: docs/relay.md. Wire: shared/relay.js.
 'use strict';
 
-const net = require('net');
+const tls = require('tls');
+const fs = require('fs');
 const crypto = require('crypto');
 
 const arg = (name, env, d) => {
@@ -23,23 +21,32 @@ const arg = (name, env, d) => {
 };
 const PORT = Number(arg('port', 'RELAY_PORT', 47100));
 const HOST = arg('host', 'RELAY_HOST', '0.0.0.0');
-// Cleaned the way TwinDesk cleans the key it's given (shared/relay.js cleanKey: the wire line is
-// space-separated, so spaces and other non-printables can't be part of it). Without this, the same
-// key typed with a space in it here and in TwinDesk never matched and every device was refused.
-const KEY = String(arg('key', 'RELAY_KEY', '')).replace(/[^\x21-\x7e]/g, '').slice(0, 128);
+const ID = /^[0-9a-f]{32}$/;
+const SECRET = /^[0-9a-f]{64}$/;
+const KEY = process.env.RELAY_KEY || '';
+const hostKeys = new Map(Object.entries(JSON.parse(process.env.RELAY_HOST_KEYS || '{}')));
+const keys = new Set([KEY]);
+for (const [id, key] of hostKeys) {
+  if (!ID.test(id) || typeof key !== 'string' || !SECRET.test(key) || keys.has(key)) {
+    throw new Error('RELAY_HOST_KEYS must map computer IDs to distinct 64-digit hex keys');
+  }
+  keys.add(key);
+}
+if (!SECRET.test(KEY) || !hostKeys.size) throw new Error('Set RELAY_KEY and RELAY_HOST_KEYS (see docs/relay.md)');
+const identity = {
+  cert: fs.readFileSync(process.env.RELAY_TLS_CERT),
+  key: fs.readFileSync(process.env.RELAY_TLS_KEY),
+};
 const MAX_HOSTS = 1000, MAX_WAITING = 64, JOIN_MS = 15000, IDLE_MS = 180000, MAX_CONNS = 4000;
 
 const hosts = new Map(); // id → control socket
 const waiting = new Map(); // id → Map(n → joiner socket)
-let conns = 0;
 let seq = 0;
 
 const same = (a, b) => {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };
-const keyOk = (k) => !KEY || same(k, KEY);
-const ID = /^[0-9a-f]{32}$/;
 
 function line(sock, cb) {
   let buf = Buffer.alloc(0);
@@ -61,7 +68,7 @@ function host(sock, id) {
   if (!hosts.has(id) && hosts.size >= MAX_HOSTS) return sock.end('full\n');
   hosts.set(id, sock);
   sock.setTimeout(IDLE_MS, () => sock.destroy());
-  sock.write('ok\n');
+  sock.write(`ok ${KEY}\n`);
   // Phones still waiting for this computer (it was away, or its control connection dropped before
   // it took their call): offer them again, or they wait out JOIN_MS and are refused even though
   // the computer is back.
@@ -120,22 +127,22 @@ function take(sock, id, n, rest) {
   other.setTimeout(0);
 }
 
-const server = net.createServer((sock) => {
-  if (conns >= MAX_CONNS) return sock.destroy();
-  conns++;
-  sock.on('close', () => { conns--; });
+const server = tls.createServer({ ...identity, handshakeTimeout: 10000 }, (sock) => {
   sock.on('error', () => sock.destroy());
   sock.setNoDelay(true);
   sock.setTimeout(20000, () => sock.destroy());
   line(sock, (l, rest) => {
     const p = l.split(' ');
-    if (p[0] !== 'TDR1' || !ID.test(p[2] || '')) return sock.destroy();
-    if (!keyOk(p[p[1] === 'take' ? 4 : 3] === '-' ? '' : p[p[1] === 'take' ? 4 : 3] || '')) return sock.end('key\n');
-    if (p[1] === 'host') return host(sock, p[2]);
-    if (p[1] === 'join') return join(sock, p[2], rest);
-    if (p[1] === 'take' && /^\d{1,9}$/.test(p[3] || '')) return take(sock, p[2], p[3], rest);
+    const [, op, id, value, takeKey] = p;
+    if (p[0] !== 'TDR2' || !ID.test(id || '')) return sock.destroy();
+    const expected = op === 'join' ? KEY : hostKeys.get(id);
+    if (!expected || !same(op === 'take' ? takeKey : value, expected)) return sock.end('key\n');
+    if (op === 'host') return host(sock, id);
+    if (op === 'join') return join(sock, id, rest);
+    if (op === 'take' && /^\d{1,9}$/.test(value || '')) return take(sock, id, value, rest);
     sock.destroy();
   });
 });
+server.maxConnections = MAX_CONNS;
 server.on('error', (e) => { console.error(`TwinDesk Relay: ${e.message}`); process.exit(1); });
-server.listen(PORT, HOST, () => console.log(`TwinDesk Relay on ${HOST}:${PORT}${KEY ? ' (with a key)' : ''}`));
+server.listen(PORT, HOST, () => console.log(`TwinDesk Relay on ${HOST}:${PORT}`));

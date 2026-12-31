@@ -7,22 +7,23 @@
 //     neither what's sent nor who the devices are (only an id it can't turn back into one).
 //   - The phone tries it only when it can't see this computer on its network, every other attempt
 //     (as with Tailscale), and only for a computer that told it about the relay.
-//   - The relay's key (if it has one) keeps strangers from using it; it isn't the session's key.
+//   - The outer TLS connection protects the computer and join keys in transit.
 // This computer keeps one idle connection to the relay while an address is set (a ping each
 // minute), and opens another for each phone that asks; that one goes straight into the session's
 // server (server.https 'connection'), so to the server it's a network connection like any other.
 //
 // Wire (line-based until spliced, then raw bytes):
-//   computer → relay: "TDR1 host <id> <key>\n"         ← "ok\n", later "call <n>\n" per phone, "pong\n"
+//   computer → relay: "TDR2 host <id> <host-key>\n"         ← "ok <join-key>\n", later "call <n>\n" per phone, "pong\n"
 //   computer → relay: "ping\n" (each minute)
-//   computer → relay (new socket): "TDR1 take <id> <n> <key>\n" ← "ok\n", then the phone's bytes
-//   phone    → relay: "TDR1 join <id> <key>\n"          ← "ok\n" once the computer took it, "no\n" if absent
+//   computer → relay (new socket): "TDR2 take <id> <n> <host-key>\n" ← "ok\n", then the phone's bytes
+//   phone    → relay: "TDR2 join <id> <join-key>\n"          ← "ok\n" once the computer took it, "no\n" if absent
 //
 //   const r = new RelayHost({ server, addr: 'relay.example.com:47100', key, id }); r.start(); r.stop()
 //   RelayHost.idOf(certFingerprint) → the id; parseAddr('host:port') → {host, port} | null
 'use strict';
 
-const net = require('net');
+const { isIP } = require('net');
+const tls = require('tls');
 const crypto = require('crypto');
 const { EventEmitter } = require('events');
 
@@ -122,18 +123,25 @@ class RelayHost extends EventEmitter {
     this.wait = Math.min(this.wait * 2, 5 * 60000);
   }
 
+  _dial() {
+    const { host, port } = this.to;
+    return tls.connect({ host, port, servername: isIP(host) ? undefined : host, rejectUnauthorized: true });
+  }
+
   _connect() {
     if (!this.running) return;
     this._set('connecting');
-    const s = net.connect({ host: this.to.host, port: this.to.port });
+    const s = this._dial();
     this.ctl = s;
     s.setNoDelay(true);
     s.setKeepAlive(true, 30000);
     let failed = false;
     const fail = (e) => { if (failed) return; failed = true; s.destroy(); if (this.ctl === s) this._retry(e); };
-    s.once('connect', () => s.write(`TDR1 host ${this.id} ${this.key}\n`));
+    s.once('secureConnect', () => s.write(`TDR2 host ${this.id} ${this.key}\n`));
     readLine(s, 10000, (err, line, rest) => {
-      if (err || line !== 'ok') return fail(err ? err.message : line === 'key' ? 'The relay’s key is wrong' : 'Not a TwinDesk relay');
+      const accepted = /^ok ([0-9a-f]{64})$/.exec(line || '');
+      if (err || !accepted) return fail(err ? err.message : line === 'key' ? 'The relay’s key is wrong' : 'Not a TwinDesk relay');
+      this.joinKey = accepted[1];
       this.wait = 5000;
       this._set('ready');
       let buf = rest.toString('utf8');
@@ -164,9 +172,9 @@ class RelayHost extends EventEmitter {
 
   // A phone asked: a connection of its own, handed to the session's server once spliced.
   _take(n) {
-    const s = net.connect({ host: this.to.host, port: this.to.port });
+    const s = this._dial();
     s.setNoDelay(true);
-    s.once('connect', () => s.write(`TDR1 take ${this.id} ${n} ${this.key}\n`));
+    s.once('secureConnect', () => s.write(`TDR2 take ${this.id} ${n} ${this.key}\n`));
     s.on('error', () => s.destroy());
     readLine(s, TAKE_MS, (err, line, rest) => {
       if (err || line !== 'ok' || !this.server || !this.server.https) return s.destroy();
@@ -183,7 +191,10 @@ let current = () => null;
 function use(fn) { current = typeof fn === 'function' ? fn : () => null; }
 function welcome() {
   const r = current();
-  return r && r.addr && r.id ? { addr: r.addr, key: cleanKey(r.key), id: r.id } : undefined;
+  if (!r) return null;
+  // Omit the field while registering so Android keeps its saved relay.
+  if (!r.joinKey) return undefined;
+  return { addr: r.addr, joinKey: r.joinKey, id: r.id };
 }
 
 // settings.net.relay as kept: {addr, key} (addr '' = none).
@@ -208,9 +219,9 @@ function apply({ server, fp, relay, onState = () => {} }) {
     host.on('state', onState);
     host.start();
   }
-  use(() => (host ? { addr: r.addr, key: r.key, id: idOf(fp) } : null));
+  use(() => (host ? { addr: r.addr, joinKey: host.joinKey, id: host.id } : null));
 }
-const view = () => (host ? { ...host.view, addr: host.to ? `${host.to.host}:${host.to.port}` : '' } : { state: 'off', error: '', addr: '' });
+const view = () => (host ? { ...host.view, id: host.id, addr: host.to ? `${host.to.host}:${host.to.port}` : '' } : { state: 'off', error: '', addr: '' });
 
 // The relay's addresses, as sessions through it show them (Biometric unlock never counts them as local).
 RelayHost.addrs = new Set();

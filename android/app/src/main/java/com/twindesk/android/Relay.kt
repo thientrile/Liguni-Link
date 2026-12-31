@@ -1,6 +1,6 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 // Your own relay (the computer's General › Your own relay, shared/relay.js): a computer that has
-// one tells this device in its welcome ("relay": {addr, key, id}), kept with that computer (Host).
+// one tells this device in its welcome ("relay": {addr, joinKey, id}), kept with that computer (Host).
 // When this device doesn't see the computer on its network, every other attempt goes through it
 // (Core.connect, as Tailscale's do): a pipe on 127.0.0.1 here, joined to the relay, so the session
 // inside is the usual one (TLS with the computer's pinned certificate, the token). The relay only
@@ -14,17 +14,21 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.Collections
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
 
-data class RelayInfo(val host: String, val port: Int, val key: String, val id: String) {
-    fun json(): JSONObject = JSONObject().put("addr", if (host.contains(':')) "[$host]:$port" else "$host:$port").put("key", key).put("id", id)
+data class RelayInfo(val host: String, val port: Int, val joinKey: String, val id: String) {
+    fun json(): JSONObject = JSONObject().put("addr", if (host.contains(':')) "[$host]:$port" else "$host:$port").put("joinKey", joinKey).put("id", id)
 
     companion object {
+        private val JOIN_KEY = Regex("^[0-9a-f]{64}$")
         private val ID = Regex("^[0-9a-f]{32}$")
         private val NAME = Regex("^[A-Za-z0-9.-]{1,253}$")
         fun from(o: JSONObject?): RelayInfo? {
             o ?: return null
             val id = o.optString("id")
-            if (!ID.matches(id)) return null
+            val joinKey = o.optString("joinKey")
+            if (!ID.matches(id) || !JOIN_KEY.matches(joinKey)) return null
             val a = o.optString("addr").trim()
             val v6 = Regex("^\\[([0-9a-fA-F:.]+)](?::(\\d{1,5}))?$").find(a)
             val plain = Regex("^([A-Za-z0-9.-]+)(?::(\\d{1,5}))?$").find(a)
@@ -35,7 +39,7 @@ data class RelayInfo(val host: String, val port: Int, val key: String, val id: S
             }
             val port = p.toIntOrNull() ?: 47100
             if (port !in 1..65535) return null
-            return RelayInfo(h, port, o.optString("key").filter { it.code in 0x21..0x7e }.take(128), id)
+            return RelayInfo(h, port, joinKey, id)
         }
     }
 }
@@ -47,15 +51,22 @@ object Relay {
     // A pipe to the computer through the relay: a 127.0.0.1 port to connect the session to, or null
     // when the relay can't be reached or the computer isn't there. Blocks: call it off the main thread.
     fun open(r: RelayInfo): Int? {
+        val tcp = Socket()
         val up = runCatching {
-            Socket().apply {
-                tcpNoDelay = true
-                connect(InetSocketAddress(r.host, r.port), 8000)
+            tcp.tcpNoDelay = true
+            tcp.connect(InetSocketAddress(r.host, r.port), 8000)
+            val factory = SSLSocketFactory.getDefault() as SSLSocketFactory
+            (factory.createSocket(tcp, r.host, r.port, true) as SSLSocket).apply {
                 soTimeout = 16000
+                sslParameters = sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
+                startHandshake()
             }
-        }.onFailure { Log.i("TwinDesk", "relay: can't reach it (${it.message})") }.getOrNull() ?: return null
+        }.onFailure {
+            runCatching { tcp.close() }
+            Log.i("TwinDesk", "relay: can't reach it (${it.message})")
+        }.getOrNull() ?: return null
         val ok = runCatching {
-            up.getOutputStream().apply { write("TDR1 join ${r.id} ${r.key.ifEmpty { "-" }}\n".toByteArray()); flush() }
+            up.getOutputStream().apply { write("TDR2 join ${r.id} ${r.joinKey}\n".toByteArray()); flush() }
             val line = StringBuilder()
             val ins = up.getInputStream()
             while (line.length < 64) {

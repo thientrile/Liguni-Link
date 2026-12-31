@@ -9,25 +9,47 @@ TwinDesk connects devices on the same network, over a USB cable, over Bluetooth,
 - The relay can't tell which devices are talking. The computer is known to it only by an id derived from the certificate.
 - It keeps nothing on disk.
 
-## Run it
+## Set up the computer and relay
 
-You need Node 16 or later on a machine that both devices can reach, for example a small cloud server, or a home server with a forwarded port.
+1. On the computer, open **General › Your own relay**, enter the relay DNS name and port
+   (for example `relay.example.com:47100`), enter a new computer key generated with
+   `openssl rand -hex 32`, and save. Copy the **Relay computer ID** shown under the address.
+   The app can show the ID before the relay is reachable.
+2. On a separate machine the computer and phone can reach, install a TLS certificate and
+   private key for that DNS name. Use a certificate chain trusted by both clients. Set the
+   following environment variables in the relay service, with access restricted to the
+   service account.
 
-```
-node relay/twindesk-relay.js --port 47100 --key "choose-a-secret"
-```
+   | Variable | Value |
+   | --- | --- |
+   | `RELAY_TLS_CERT` | Path to the PEM full chain |
+   | `RELAY_TLS_KEY` | Path to the PEM private key |
+   | `RELAY_KEY` | A fresh join key from another `openssl rand -hex 32` |
+   | `RELAY_HOST_KEYS` | JSON object mapping each Relay computer ID to its own computer key |
+   | `RELAY_HOST` | Listen address, defaults to `0.0.0.0` |
+   | `RELAY_PORT` | Listen port, defaults to `47100` |
 
-The key is optional, but use one: only devices given the same key can use your relay. The environment variables `RELAY_PORT`, `RELAY_KEY` and `RELAY_HOST` work too.
+3. Start the service with `node relay/twindesk-relay.js` (Node 16 or later). Restart it when
+   the certificate files are renewed. Check that the desktop reports **Connected to the relay**.
+4. Connect Android to the computer once over the local network so it learns the relay address
+   and join key. Verify that the phone can connect from outside that network.
 
-Run the relay on another machine, not on the computer itself.
+The relay verifies each computer registration against its own key. The desktop sends only the
+join key to the paired phone. Both clients verify the relay certificate before sending credentials.
 
-## Add it
+## Upgrade an existing installation
 
-1. On the computer, go to **General › Your own relay**.
-2. Enter the address (for example `relay.example.com:47100`) and the key, then click **Save**. The row says when the computer is connected to the relay.
-3. Connect the phone once on the same network. It learns about the relay from the computer.
+Upgrade the relay, desktop and Android together. The new relay uses TLS and the old relay
+protocol is incompatible. Replace the old shared key with new computer and join keys.
+Once the desktop shows the relay as connected, reconnect Android locally to refresh its
+relay settings. Existing pairings can be reused.
 
-After that, when the phone can't see the computer on its network, every other connection attempt goes through the relay. Remove the address on the computer and the phone forgets it at the next connection.
+For a fork, run its build workflows against the commit containing the fix. Download the desktop
+build for your OS and the corresponding Android or Android TV APK. Android updates require the
+same application ID and signing key as the installed build. For GitHub Actions, use the fork's
+existing `ANDROID_KEYSTORE` configuration if it signed the prior APK. A runner's debug key is
+suitable for a fresh test installation. Keep the installed app and its data until the signing
+identity is verified.
 
 ## Cost
 
