@@ -455,7 +455,7 @@ private fun Identity(core: Core, v: Int) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Logo(46)
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text("TwinDesk", fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = pal.text, maxLines = 1)
+            Text("Liguni Link", fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = pal.text, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(if (on != null) pal.good else if (core.link.pair != null || core.link.state == "connecting") pal.warn else pal.faint, 7)
                 Text(
@@ -2501,17 +2501,17 @@ private fun AboutPage(core: Core, v: Int) {
         SwitchRow(tr("Install automatically"), tr("Installs while no computer is connected"), u.install) { u.install = it }
     }
     MacCard(tr("This version")) {
-        MacRow(tr("What’s new"), tr("TwinDesk {version}", "version" to BuildConfig.VERSION_NAME), first = true) { Secondary(tr("Show")) { Intro.news.value = true } }
+        MacRow(tr("What’s new"), "Liguni Link ${BuildConfig.VERSION_NAME}", first = true) { Secondary(tr("Show")) { Intro.news.value = true } }
         MacRow(tr("Intro")) { Secondary(tr("Play")) { Intro.play.value = true } }
     }
     MacCard(tr("Made by")) {
         MacRow("Inuka Asith", "inukaasith.com", first = true) { Secondary(tr("Portfolio")) { open("https://inukaasith.com") } }
-        MacRow(tr("Source code"), "github.com/InukaAsith/TwinDesk") { Secondary("GitHub") { open("https://github.com/InukaAsith/TwinDesk") } }
-        MacRow(tr("Releases"), tr("New versions for every platform")) { Secondary(tr("Open")) { open("https://github.com/InukaAsith/TwinDesk/releases") } }
+        MacRow(tr("Source code"), "github.com/thientrile/Liguni-Link") { Secondary("GitHub") { open("https://github.com/thientrile/Liguni-Link") } }
+        MacRow(tr("Releases"), tr("New versions for every platform")) { Secondary(tr("Open")) { open(Updates.RELEASES) } }
     }
     MacCard(tr("License")) {
         MacRow(tr("GNU General Public License v3"), tr("Free and open source. Copyright © 2026 inukaasith"), first = true) {
-            Secondary(tr("Read")) { open("https://github.com/InukaAsith/TwinDesk/blob/main/LICENSE") }
+            Secondary(tr("Read")) { open("https://github.com/thientrile/Liguni-Link/blob/main/LICENSE") }
         }
         MacRow(tr("Screen, input and sound over wireless debugging"), "scrcpy-server (Apache-2.0)")
         MacRow(tr("Network"), "OkHttp (Apache-2.0)")

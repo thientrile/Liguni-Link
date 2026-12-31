@@ -1,8 +1,10 @@
 <p align="center">
-  <img src=".github/assets/icon.png" width="112" alt="TwinDesk icon">
+  <img src=".github/assets/icon.png" width="112" alt="Liguni Link icon">
 </p>
 
-<h1 align="center"><a href="https://twindesk.org">TwinDesk</a></h1>
+<h1 align="center">Liguni Link</h1>
+
+Liguni Link is the Liguni ecosystem’s fork of [TwinDesk](https://github.com/InukaAsith/TwinDesk), with Pro releases for Windows and Linux and the full Android app.
 
 <p align="center">
   <b>Your Mac, PC, Linux box, Android phone and iPhone, working as one desk.</b><br>
@@ -13,26 +15,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.twindesk.org/download/#android"><img src=".github/assets/buttons/get-android.png" width="210" alt="Get it for Android"></a>
-  <a href="https://www.twindesk.org/download/#tv"><img src=".github/assets/buttons/get-androidtv.png" width="210" alt="Get it for Android TV"></a>
-  <a href="https://www.twindesk.org/download/#ios"><img src=".github/assets/buttons/get-iphone.png" width="210" alt="Download for iPhone and iPad"></a>
-  <a href="https://www.twindesk.org/download/#windows"><img src=".github/assets/buttons/get-windows.png" width="210" alt="Download for Windows"></a>
-  <br>
-  <a href="https://www.twindesk.org/download/#mac"><img src=".github/assets/buttons/get-dmg.png" width="210" alt="Download for macOS (Apple silicon)"></a>
-  <a href="https://www.twindesk.org/download/#mac"><img src=".github/assets/buttons/get-brew.png" width="210" alt="Install with Homebrew"></a>
-  <a href="https://www.twindesk.org/download/#linux"><img src=".github/assets/buttons/get-linux.png" width="210" alt="Download for Linux (AppImage)"></a>
-  <br>
-  <a href="https://www.twindesk.org/download/#pro-windows"><img src=".github/assets/buttons/get-windows-pro.png" width="210" alt="Download TwinDesk Pro for Windows"></a>
-  <a href="https://www.twindesk.org/download/#pro-linux"><img src=".github/assets/buttons/get-linux-pro.png" width="210" alt="Download TwinDesk Pro for Linux (AppImage)"></a>
-  <br>
-  <a href="https://www.twindesk.org/guides/"><img src=".github/assets/buttons/get-guides.png" width="640" alt="Install and setup guides, every step with pictures"></a>
-  <br>
-  <a href="#altstore"><img src=".github/assets/buttons/get-altstore.png" width="210" alt="Add to AltStore"></a>
-</p>
-
-<p align="center">
-  <sub><b>TwinDesk Pro is free too.</b> It also works on the lock screen, the login screen and admin prompts: <a href="#download-pro"><b>all Pro downloads</b></a></sub><br>
-  <sub>Intel Macs, Windows on ARM, .deb, Arch, NixOS and everything else: <a href="#download"><b>all downloads</b></a> · iPhone without an app: <a href="#twindesk-web"><b>TwinDesk Web</b></a></sub>
+  <a href="https://github.com/thientrile/Liguni-Link/releases"><b>Download Liguni Link Pro</b></a> ·
+  <a href="docs/guide/getting-started.md"><b>Installation guide</b></a>
 </p>
 
 <p align="center">
@@ -56,7 +40,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/github/v/release/InukaAsith/TwinDesk?label=version&color=4b8bff">
+  <img alt="Version" src="https://img.shields.io/github/v/release/thientrile/Liguni-Link?include_prereleases&label=version&color=4b8bff">
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-black">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4">
   <img alt="Linux X11 and Wayland" src="https://img.shields.io/badge/Linux-X11%20%7C%20Wayland-f0a30a">
@@ -64,17 +48,17 @@
   <img alt="iOS and iPadOS 16+" src="https://img.shields.io/badge/iPhone%20%26%20iPad-iOS%2016%2B-1c8bd6">
   <img alt="Any browser" src="https://img.shields.io/badge/Web-any%20browser-5e5ce6">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue">
-  <a href="https://github.com/inukaasith/twindesk/releases"><img src="https://img.shields.io/github/downloads/inukaasith/twindesk/total" alt="Downloads"></a>
+  <a href="https://github.com/thientrile/Liguni-Link/releases"><img src="https://img.shields.io/github/downloads/thientrile/Liguni-Link/total" alt="Downloads"></a>
 </p>
 
-## What is TwinDesk?
+## What is Liguni Link?
 
 You probably own more than one computer. A work laptop and a gaming PC. A MacBook and the Windows
 machine you can't give up. A Linux box under the desk. And a phone that's never more than a metre
 away. Each one is great on its own. Together they're a mess: two keyboards, files emailed to
 yourself, a phone you keep picking up, the same tab opened three times.
 
-**TwinDesk turns all of them into one desk.**
+**Liguni Link turns all of them into one desk.**
 
 Push the mouse off the edge of your Mac's screen and it carries on onto the PC, keyboard and all.
 Copy on one, paste on the other. Drag a file across the edge and drop it there. Open the PC's apps
@@ -188,93 +172,21 @@ Mirror an iPhone, iPad or Mac to a Windows PC or Linux box.
 
 <a name="download"></a>
 
-# ⬇️ Download
-
-<table>
-<tr>
-<td width="20%" align="center" valign="top">
-
-**🍎 macOS**<br><sub>13 Ventura or later</sub>
-
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-arm64.dmg"><img src="https://img.shields.io/badge/Apple_Silicon-.dmg-000000?style=for-the-badge" alt="macOS, Apple Silicon"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-x64_Intel.dmg"><img src="https://img.shields.io/badge/Intel-.dmg-555555?style=for-the-badge" alt="macOS, Intel"></a><br>
-<a href="#homebrew"><img src="https://img.shields.io/badge/Homebrew-cask-fbb040?style=for-the-badge" alt="macOS, Homebrew"></a>
-
-</td>
-<td width="20%" align="center" valign="top">
-
-**🪟 Windows**<br><sub>10 and 11</sub>
-
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-Setup-3.6.5.exe"><img src="https://img.shields.io/badge/x64-Installer-0078d4?style=for-the-badge" alt="Windows, x64"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-Setup-3.6.5-arm64.exe"><img src="https://img.shields.io/badge/ARM64-Installer-005a9e?style=for-the-badge" alt="Windows on ARM"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-Portable-3.6.5.exe"><img src="https://img.shields.io/badge/Portable-.exe-3a6ea5?style=for-the-badge" alt="Windows, Portable"></a><br>
-<sub>Portable runs without installing (<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-Portable-3.6.5-arm64.exe">ARM64</a>).<br><a href="#download-pro"><b>TwinDesk Pro (free)</b></a> is below</sub>
-
-</td>
-<td width="20%" align="center" valign="top">
-
-**🐧 Linux**<br><sub>X11 and Wayland, x86_64 and ARM</sub>
-
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-amd64.deb"><img src="https://img.shields.io/badge/Debian_·_Ubuntu-.deb-d70a53?style=for-the-badge" alt="Linux, .deb"></a><br>
-<a href="#apt"><img src="https://img.shields.io/badge/Debian_·_Ubuntu-APT-a80030?style=for-the-badge" alt="Linux, APT repository"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-x86_64.AppImage"><img src="https://img.shields.io/badge/Any_distro-AppImage-f0a30a?style=for-the-badge" alt="Linux, AppImage"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/twindesk-bin-3.6.5-1-x86_64.pkg.tar.zst"><img src="https://img.shields.io/badge/Arch-pkg.tar.zst-1793d1?style=for-the-badge" alt="Linux, Arch package"></a><br>
-<sub>ARM: <a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-arm64.deb">.deb</a>, <a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-arm64.AppImage">AppImage</a><br>NixOS: <code>nix run github:InukaAsith/TwinDesk</code> (<a href="#nixos--nix-flakes">more</a>)<br><a href="#download-pro"><b>TwinDesk Pro (free)</b></a> is below</sub>
-
-</td>
-<td width="20%" align="center" valign="top">
-
-**🤖 Android**<br><sub>10 or later, phones, tablets and TVs</sub>
-
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5.apk"><img src="https://img.shields.io/badge/Phone_app-.apk-3ddc84?style=for-the-badge" alt="Android app"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-3.6.5-full.apk"><img src="https://img.shields.io/badge/Full_app-.apk-1b8a4c?style=for-the-badge" alt="Android full app"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-TV-3.6.5.apk"><img src="https://img.shields.io/badge/Android_TV-.apk-0f5132?style=for-the-badge" alt="Android TV app"></a><br>
-<sub>The full app adds notifications, texts and Accessibility; the computer can install it for you</sub>
-
-</td>
-<td width="20%" align="center" valign="top">
-
-**📱 iPhone and iPad**<br><sub>iOS 16 or later</sub>
-
-<a href="#twindesk-web"><img src="https://img.shields.io/badge/No_app-twindesk.local-5e5ce6?style=for-the-badge" alt="TwinDesk Web, no app"></a><br>
-<a href="#altstore"><img src="https://img.shields.io/badge/AltStore-source-1c8bd6?style=for-the-badge" alt="AltStore source"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk.ipa"><img src="https://img.shields.io/badge/Sideload-.ipa-555555?style=for-the-badge" alt="iPhone IPA"></a>
-
-</td>
-</tr>
-</table>
+# Download Liguni Link
 
 <a name="download-pro"></a>
 
-## 🔐 TwinDesk Pro (free)
+Open [Liguni Link Releases](https://github.com/thientrile/Liguni-Link/releases) and choose the newest `-fullkvm` release.
 
-Everything in TwinDesk, plus a system service, so your mouse and keyboard keep working at the **lock
-screen**, the **login screen**, **admin (UAC) prompts** and **Ctrl+Alt+Del**. It also unlocks the computer
-with your **phone's fingerprint or Face ID**. Free and open source like the rest, for Windows and Linux.
+| Device | File to choose |
+| --- | --- |
+| Windows 10 or 11 | `TwinDesk-FullKVM-Setup-*.exe` for x64 or ARM64 |
+| Linux | `TwinDesk-FullKVM-*.deb` or `TwinDesk-FullKVM-*.AppImage` for your architecture. Arch can use the `twindesk-fullkvm-bin` package |
+| Android phone or tablet | `TwinDesk-*-full.apk` |
 
-<table>
-<tr>
-<td width="50%" align="center" valign="top">
-
-**🪟 Pro for Windows**<br><sub>10 and 11</sub>
-
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-FullKVM-Setup-3.6.5.exe"><img src="https://img.shields.io/badge/Pro_x64-Installer-0078d4?style=for-the-badge" alt="TwinDesk Pro, Windows x64"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-FullKVM-Setup-3.6.5-arm64.exe"><img src="https://img.shields.io/badge/Pro_ARM64-Installer-005a9e?style=for-the-badge" alt="TwinDesk Pro, Windows on ARM"></a>
-
-</td>
-<td width="50%" align="center" valign="top">
-
-**🐧 Pro for Linux**<br><sub>X11 and Wayland</sub>
-
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-FullKVM-3.6.5-amd64.deb"><img src="https://img.shields.io/badge/Pro_x64-.deb-d70a53?style=for-the-badge" alt="TwinDesk Pro, Linux .deb x64"></a> <a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-FullKVM-3.6.5-x86_64.AppImage"><img src="https://img.shields.io/badge/Pro_x64-AppImage-f0a30a?style=for-the-badge" alt="TwinDesk Pro, Linux AppImage x64"></a><br>
-<a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-FullKVM-3.6.5-arm64.deb"><img src="https://img.shields.io/badge/Pro_ARM64-.deb-a80030?style=for-the-badge" alt="TwinDesk Pro, Linux .deb ARM64"></a> <a href="https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk-FullKVM-3.6.5-arm64.AppImage"><img src="https://img.shields.io/badge/Pro_ARM64-AppImage-b87708?style=for-the-badge" alt="TwinDesk Pro, Linux AppImage ARM64"></a>
-
-</td>
-</tr>
-</table>
-
-<p align="center"><sub>Already have TwinDesk? Install Pro over it: your pairings and settings stay. Then turn it on under <b>Login &amp; UAC</b> (<b>Login &amp; admin</b> on Linux).<br>
-The files are named <code>FullKVM</code>; the app calls it TwinDesk Professional. <a href="#full-kvm">Compare the editions</a>.</sub></p>
+Liguni Link Pro adds control at the login screen, lock screen and administrative prompts.
+See the [installation guide](docs/guide/getting-started.md) for switching from TwinDesk.
+The upstream project provides [TwinDesk downloads for macOS, iPhone and Android TV](https://github.com/InukaAsith/TwinDesk/releases).
 
 <a name="homebrew"></a>
 
@@ -283,7 +195,7 @@ The files are named <code>FullKVM</code>; the app calls it TwinDesk Professional
 
 <a name="apt"></a>
 
-<p align="center">🐧 <b>APT</b> on Debian, Ubuntu, Mint and Pop!_OS, kept up to date by <code>apt upgrade</code>:</p>
+<p align="center">🐧 <b>Upstream TwinDesk APT repository</b> for Debian, Ubuntu, Mint and Pop!_OS:</p>
 
 ```sh
 sudo install -d -m 0755 /etc/apt/keyrings

@@ -8,18 +8,20 @@
 const os = require('os');
 const fs = require('fs');
 
+const upstream = process.platform === 'darwin';
+const source = upstream ? 'https://github.com/InukaAsith/TwinDesk' : 'https://github.com/thientrile/Liguni-Link';
 const LINKS = {
   portfolio: 'https://inukaasith.com',
-  github: 'https://github.com/InukaAsith/TwinDesk',
-  releases: 'https://github.com/InukaAsith/TwinDesk/releases',
-  licence: 'https://github.com/InukaAsith/TwinDesk/blob/main/LICENSE',
-  siteDownload: 'https://twindesk.org/#download', // the tour (shared/ui-tour.js): installing on the other device
+  github: source,
+  releases: `${source}/releases`,
+  licence: `${source}/blob/main/LICENSE`,
+  siteDownload: upstream ? 'https://twindesk.org/#download' : `${source}/releases`, // the tour (shared/ui-tour.js): installing on the other device
   siteIphone: 'https://twindesk.org/#iphone',
-  siteAndroid: 'https://twindesk.org/#android',
+  siteAndroid: upstream ? 'https://twindesk.org/#android' : `${source}/releases`,
   phoneLink: 'ms-phone:', // Windows' own app, for pairing an iPhone over Bluetooth (shared/ui-iphone.js)
 };
 
-const NAME = { darwin: 'TwinDesk for macOS', win32: 'TwinDesk for Windows', linux: 'TwinDesk for Linux' };
+const NAME = { darwin: 'TwinDesk for macOS', win32: 'Liguni Link for Windows', linux: 'Liguni Link for Linux' };
 const THANKS = { darwin: 'DeskPad (virtual display header, MIT)' };
 const ARCH = { x64: '64-bit Intel/AMD (x64)', arm64: 'ARM 64-bit (arm64)', ia32: '32-bit (x86)' };
 

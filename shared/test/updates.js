@@ -101,6 +101,7 @@ let changed = 0;
 const u = new Updates({
   current: '2.3.0',
   platform: 'win',
+  full: false,
   arch: 'x64',
   getSettings: () => savedSettings,
   save: () => {},
@@ -110,8 +111,8 @@ const u = new Updates({
   },
   onChange: () => { changed++; },
   onShowModal: () => { modalCalled++; },
-  fetch: async () => ({
-    ok: true,
+  fetch: async (url) => ({
+    ok: url.startsWith('https://api.github.com/repos/thientrile/Liguni-Link/releases/latest?'),
     status: 200,
     json: async () => ({
       tag_name: 'v2.4.0',
@@ -189,6 +190,28 @@ const u = new Updates({
     assert.deepStrictEqual(installed, ['file'], when);
     clearInterval(a.idleTimer);
   }
+
+  const pro = new Updates({
+    current: '2.4.0',
+    platform: 'win',
+    arch: 'x64',
+    full: true,
+    getSettings: () => ({ updates: {} }),
+    fetch: async (url) => {
+      assert.match(url, /Liguni-Link\/releases\?per_page=30&/);
+      return { ok: true, json: async () => [
+        { tag_name: 'v3.0.0', assets: files('TwinDesk-Setup-3.0.0.exe') },
+        { tag_name: 'v2.4.9-fullkvm', assets: files('TwinDesk-FullKVM-Setup-2.4.9.exe') },
+        { tag_name: 'v2.5.0-fullkvm', assets: files('TwinDesk-FullKVM-Setup-2.5.0.exe') },
+        { tag_name: 'v2.6.0-fullkvm', assets: files('TwinDesk-FullKVM-Setup-2.6.0-arm64.exe') },
+        { tag_name: 'v2.7.0-fullkvm', draft: true, assets: files('TwinDesk-FullKVM-Setup-2.7.0.exe') },
+      ] };
+    },
+  });
+  await pro.check();
+  assert.strictEqual(pro.status.latest, '2.5.0');
+  assert.strictEqual(pro.status.available, true);
+  assert.strictEqual(pro.status.download.name, 'TwinDesk-FullKVM-Setup-2.5.0.exe');
 
   const stalled = new Updates({
     current: '2.4.0', platform: 'win', getSettings: () => savedSettings, timeoutMs: 10,

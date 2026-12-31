@@ -37,7 +37,8 @@ function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body } = {
   const got = await fullApk({ ...none, fetch: f1.fetch });
   assert.strictEqual(got, path.join(cacheDir, 'TwinDesk-3.3.3-full.apk'));
   assert.ok(fs.readFileSync(got).equals(body));
-  assert.ok(f1.calls[0].endsWith('/releases/tags/v3.3.3'));
+  const repo = process.platform === 'darwin' ? 'InukaAsith/TwinDesk' : 'thientrile/Liguni-Link';
+  assert.strictEqual(f1.calls[0], `https://api.github.com/repos/${repo}/releases/tags/v3.3.3${process.platform === 'darwin' ? '' : '-fullkvm'}`);
 
   const f2 = fakeFetch();
   assert.strictEqual(await fullApk({ ...none, fetch: f2.fetch }), got, 'kept');
@@ -47,6 +48,13 @@ function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body } = {
   await assert.rejects(fullApk({ ...none, fetch: fakeFetch({ digest: `sha256:${'0'.repeat(64)}` }).fetch }), /didn’t match/);
   assert.ok(!fs.existsSync(got), 'a wrong file is not kept');
   await assert.rejects(fullApk({ ...none, fetch: fakeFetch({ release: false }).fetch }), /isn’t released/);
+
+  if (process.platform !== 'darwin') {
+    const fallback = fakeFetch();
+    const fetch = (url) => url.endsWith('-fullkvm') ? { status: 404 } : fallback.fetch(url);
+    assert.strictEqual(await fullApk({ ...none, fetch }), got);
+    assert.ok(fallback.calls[0].endsWith('/releases/tags/v3.3.3'));
+  }
 
   const vendor = path.join(base, 'vendor.apk');
   fs.writeFileSync(vendor, 'x');

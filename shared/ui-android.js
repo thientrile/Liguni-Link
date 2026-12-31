@@ -15,7 +15,7 @@
   const linux = !mac && /Linux/.test(navigator.platform || '');
   const here = () => (mac ? t('this Mac') : linux ? t('this computer') : t('this PC'));
   const COLOR = 'linear-gradient(#4be08f, #1f9d55)';
-  const DOWNLOAD = 'https://twindesk.org/#android';
+  const DOWNLOAD = mac ? 'https://twindesk.org/#android' : 'https://github.com/thientrile/Liguni-Link/releases';
   const art = (scene) => (window.FeatureArt ? FeatureArt.picture(scene, { color: COLOR }) : el('div'));
   const onAndroid = (s) => !!(s && s.phone && s.phone.connected && s.phone.connected.os === 'android' && !(UI.isTv && UI.isTv(s)));
   const bridge = (s) => (s && s.phone && s.phone.bridge) || { state: 'off' };

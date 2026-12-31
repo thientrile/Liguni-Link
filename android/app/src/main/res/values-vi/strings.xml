@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_adb_short">Gỡ lỗi không dây</string>
+    <string name="sc_adb_long">Bật gỡ lỗi không dây</string>
+    <string name="sc_screen_short">Màn hình Mac</string>
+    <string name="sc_screen_long">Hiển thị màn hình máy Mac</string>
+    <string name="input_service">Liguni Link: Chuột và bàn phím của máy tính</string>
+    <string name="input_service_desc">Cho phép máy tính đã ghép đôi trong Liguni Link chạm, cuộn và gõ trên điện thoại khi không dùng được tính năng gỡ lỗi không dây, ví dụ khi kết nối Bluetooth. Liguni Link chỉ thực hiện thao tác do máy tính gửi trong lúc chia sẻ con trỏ và không đọc màn hình. Nếu bạn bật mở khóa điện thoại từ máy tính, Liguni Link sẽ tìm bàn phím mã PIN của màn hình khóa hoặc ứng dụng được khóa để nhập mã.</string>
+    <string name="label_screen">Màn hình Mac</string>
+    <string name="label_remote">Điều khiển từ xa</string>
+    <string name="label_deck">Deck</string>
+    <string name="label_send">Gửi tới máy tính</string>
+    <string name="label_copy">Sao chép sang máy tính</string>
+    <string name="label_open">Mở trên máy tính</string>
+    <string name="label_files_tile">Tệp Liguni Link</string>
+    <string name="label_clip_tile">Gửi nội dung bảng nhớ tạm</string>
+    <string name="label_power_tile">Liguni Link</string>
+    <string name="widget_perf">Hiệu năng máy tính</string>
+    <string name="widget_perf_desc">Mức sử dụng tài nguyên của máy tính</string>
+    <string name="widget_media">Đang phát</string>
+    <string name="widget_media_desc">Nội dung đang phát trên máy tính</string>
+    <string name="widget_send">Gửi tới máy tính</string>
+    <string name="widget_send_desc">Gửi tệp, nội dung bảng nhớ tạm hoặc ảnh tới máy tính</string>
+    <string name="widget_actions">Thao tác nhanh</string>
+    <string name="widget_actions_desc">Khóa máy, đổ chuông, chỉnh âm lượng và các thao tác khác</string>
+    <string name="widget_unlock">Mở khóa</string>
+    <string name="widget_unlock_desc">Mở khóa máy tính bằng vân tay</string>
+</resources>

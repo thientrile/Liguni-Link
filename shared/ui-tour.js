@@ -282,7 +282,8 @@
 
   // ---- the tour -----------------------------------------------------------------------------------
 
-  const LINK = { iphone: 'https://twindesk.org/#iphone', android: 'https://twindesk.org/#android', download: 'https://twindesk.org/#download' };
+  const forkReleases = 'https://github.com/thientrile/Liguni-Link/releases';
+  const LINK = { iphone: 'https://twindesk.org/#iphone', android: MAC ? 'https://twindesk.org/#android' : forkReleases, download: MAC ? 'https://twindesk.org/#download' : forkReleases };
   const NAMES = { iphone: 'iPhone', android: 'Android', mac: 'Mac', win: 'Windows PC', linux: 'Linux computer' };
 
   // The pages shown with the demo device: the first id of each that this app has.
@@ -401,11 +402,11 @@
         };
       } else if (os === 'android') {
         s = {
-          title: t('TwinDesk on the Android phone'),
+          title: MAC ? t('TwinDesk on the Android phone') : 'Liguni Link · Android',
           text: t('Download TwinDesk from our Android page on the phone and install it. Android asks once to allow installs from the browser.'),
           art: installArt('phone', [
-            t('Scan the code, or open twindesk.org'),
-            t('Download TwinDesk and install it'),
+            t(MAC ? 'Scan the code, or open twindesk.org' : 'Open the Android page'),
+            t(MAC ? 'Download TwinDesk and install it' : 'Download'),
             t('Open it and allow what it asks'),
           ]),
           extra: extraRow(qr(LINK.android, t('Scan with the phone’s camera for our Android page')), link(t('Open the Android page'), 'siteAndroid')),

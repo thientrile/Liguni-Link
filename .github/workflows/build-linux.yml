@@ -1,6 +1,17 @@
 name: Build Linux
 
 on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      ref:
+        type: string
+        required: true
+      edition:
+        type: string
+        default: normal
   workflow_dispatch:
     inputs:
       tag:
