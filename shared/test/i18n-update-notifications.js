@@ -11,7 +11,7 @@ async function run() {
     const notifications = [], requests = [];
     let saves = 0, shown = 0, opened = 0;
     const owner = new Updates({
-      current, platform: language === undefined ? 'linux' : 'win', arch: 'x64',
+      current, platform: language === undefined ? 'linux' : 'win', arch: 'x64', full: false,
       getSettings: () => settings, save: () => { saves++; },
       notify: (...args) => notifications.push(args), onShowModal: () => { shown++; },
       openUrl: () => { opened++; },
@@ -42,7 +42,7 @@ async function run() {
     assert.equal(owner.status.promptUpdate, true);
     assert.equal(owner.status.latest, latest);
     assert.equal(owner.status.releaseNotes, notes, 'remote release notes are never translated');
-    assert.match(requests[0].url, /^https:\/\/api\.github\.com\/repos\/thientrile\/TwinDesk\/releases\/latest\?_=/);
+    assert.match(requests[0].url, /^https:\/\/api\.github\.com\/repos\/thientrile\/Liguni-Link\/releases\/latest\?_=/);
     assert.equal(requests[0].options.headers['User-Agent'], `TwinDesk/${current}`);
     assert.equal(requests[0].options.cache, 'no-store');
     await owner.check(manual);

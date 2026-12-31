@@ -9,7 +9,7 @@ const os = require('os');
 const fs = require('fs');
 
 const upstream = process.platform === 'darwin';
-const source = upstream ? 'https://github.com/InukaAsith/TwinDesk' : 'https://github.com/thientrile/TwinDesk';
+const source = upstream ? 'https://github.com/InukaAsith/TwinDesk' : 'https://github.com/thientrile/Liguni-Link';
 const LINKS = {
   portfolio: 'https://inukaasith.com',
   github: source,

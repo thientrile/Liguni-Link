@@ -2,18 +2,16 @@
 
 ## 1. Install
 
-Get TwinDesk for each device from the [download table](../../README.md#download), or:
+Download [Liguni Link Pro](https://github.com/thientrile/Liguni-Link/releases) from the newest `-fullkvm` release.
 
-| Device | Also |
-|---|---|
-| Mac | `brew install --cask inukaasith/twindesk/twindesk` (opens without the Gatekeeper steps below) |
-| Debian, Ubuntu, Mint, Pop!_OS | the [APT repository](../../README.md#apt), kept up to date by `apt upgrade` |
-| Arch | the `.pkg.tar.zst` from the release |
-| NixOS | `nix run github:InukaAsith/TwinDesk` ([more](../nixos.md)) |
-| Android | the `.apk`. The computer can install the full app for you later |
-| iPhone and iPad | no app: [TwinDesk Web](#iphone-or-ipad-without-an-app). Or the IPA through AltStore or SideStore |
+| Device | Install |
+| --- | --- |
+| Windows | Run the `TwinDesk-FullKVM-Setup` installer for your architecture. |
+| Linux | Install the matching `TwinDesk-FullKVM` DEB or run the AppImage. Arch can install the Full KVM package from the same release. |
+| Android | Install the `TwinDesk-*-full.apk` on your phone or tablet. A different signing key requires removing the old APK first. Back up what you can and pair again after installation. |
 
-Updates come through the app itself (About), Homebrew or APT.
+Liguni Link can check for updates in **About** after the initial installation.
+The [upstream TwinDesk releases](https://github.com/InukaAsith/TwinDesk/releases) provide the macOS, iOS and Android TV apps mentioned below.
 
 ## 2. First launch
 
@@ -34,11 +32,11 @@ firewall for TwinDesk's ports and mDNS.
 
 **Android.** Allow your browser or Files app to install apps, and if Play Protect warns, **More
 details › Install anyway**. Android 13 and later grey out notification access and Accessibility in
-an app installed by hand: **Settings › Apps › TwinDesk › ⋮ › Allow restricted settings**.
+an app installed by hand: **Settings › Apps › Liguni Link › ⋮ › Allow restricted settings**.
 
 ## 3. Pair
 
-Open TwinDesk on both devices. They find each other on the same network, over Bluetooth, or over a
+Open Liguni Link on Windows, Linux or Android, and TwinDesk on upstream devices. They find each other on the same network, over Bluetooth, or over a
 phone's USB cable.
 
 - **Computer and computer.** Pick the other computer and check that both show the same 6-digit code.
@@ -58,7 +56,7 @@ The same guide is in the app: **General › Network and Bluetooth › Bluetooth 
    iPhone or iPad — allow **Bluetooth** for TwinDesk.
 2. On each computer, turn on **Bluetooth with phones**, **Bluetooth with computers**, or both
    (General › Network and Bluetooth).
-3. Open TwinDesk on both devices. The other device appears under **Nearby devices** — you do not
+3. Open Liguni Link on Windows, Linux or Android, and TwinDesk on upstream devices. The other device appears under **Nearby devices** — you do not
    pair in the system Bluetooth settings.
 4. Pick it, check both devices show the same 6-digit code, and confirm on both.
 
@@ -87,8 +85,7 @@ its **apps in windows**, **touch**, your **mouse and keyboard on the phone**, it
 **Xiaomi, Redmi and POCO** also need **Developer options › USB debugging (Security settings)**,
 or the screen shows but taps are refused.
 
-The **full app** (notification access, texts and Accessibility) is installed by the computer over
-wireless debugging (Phone › Notifications from the phone). Your settings and pairing stay.
+The **full APK** includes notification access, texts and Accessibility. You can also install it from the computer over wireless debugging. An in-place install with the same signing key keeps settings and pairings.
 
 ## iPhone or iPad without an app
 

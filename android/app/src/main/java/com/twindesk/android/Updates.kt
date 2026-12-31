@@ -23,6 +23,7 @@ import java.io.File
 import java.security.MessageDigest
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -75,19 +76,32 @@ class Updates(private val core: Core) {
         error = ""
         core.changed()
         try {
-            val req = Request.Builder().url(API)
+            val full = BuildConfig.NOTIF_LISTENER
+            val endpoint = if (full) "releases?per_page=30" else "releases/latest"
+            val req = Request.Builder().url("$API/$endpoint")
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "TwinDesk/$current")
                 .build()
             http.newCall(req).execute().use { res ->
-                if (res.code == 404) {
+                if (!res.isSuccessful && res.code != 404) throw Exception(if (res.code == 403) tr("GitHub is busy, try again later") else tr("GitHub answered {code}", "code" to res.code))
+                val body = if (res.isSuccessful) res.body.string() else null
+                val r = when {
+                    body == null -> null
+                    full -> {
+                        val releases = JSONArray(body)
+                        (0 until releases.length()).mapNotNull { releases.optJSONObject(it) }
+                            .filter { !it.optBoolean("draft") && PRO_TAG.matches(it.optString("tag_name")) &&
+                                pickApk(it.optJSONArray("assets"), true) != null }
+                            .maxWithOrNull { a, b -> compare(a.optString("tag_name"), b.optString("tag_name")) }
+                    }
+                    else -> JSONObject(body)
+                }
+                if (r == null) {
                     latest = ""; available = false; download = null; releaseUrl = RELEASES; noReleases = true
                     checkedAt = System.currentTimeMillis()
                     return
                 }
-                if (!res.isSuccessful) throw Exception(if (res.code == 403) tr("GitHub is busy, try again later") else tr("GitHub answered {code}", "code" to res.code))
-                val r = JSONObject(res.body.string())
-                val tag = r.optString("tag_name").ifEmpty { r.optString("name") }.removePrefix("v").removePrefix("V")
+                val tag = r.optString("tag_name").ifEmpty { r.optString("name") }.removePrefix("v").removePrefix("V").removeSuffix("-fullkvm")
                 if (parse(tag) == null) throw Exception(tr("The latest release has no version number"))
                 latest = tag
                 available = compare(tag, current) > 0
@@ -226,8 +240,9 @@ class Updates(private val core: Core) {
         internal val http by lazy { OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build() }
         // A slow download may take as long as it needs; 30 seconds without a byte ends it (#906).
         internal val downloadHttp by lazy { http.newBuilder().callTimeout(0, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build() }
-        private const val REPO = "thientrile/TwinDesk"
-        private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+        private const val REPO = "thientrile/Liguni-Link"
+        private const val API = "https://api.github.com/repos/$REPO"
+        private val PRO_TAG = Regex("""^v\d+\.\d+\.\d+-fullkvm$""")
         const val RELEASES = "https://github.com/$REPO/releases"
         private const val FIRST_DELAY = 15_000L
         private const val EVERY = 6 * 60 * 60 * 1000L

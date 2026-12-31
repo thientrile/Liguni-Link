@@ -1,4 +1,4 @@
-name: Release Liguni Link
+name: Release Liguni Link Pro
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   draft:
-    if: github.repository == 'thientrile/TwinDesk' && github.ref == 'refs/heads/main'
+    if: github.repository == 'thientrile/Liguni-Link' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.release.outputs.tag }}
@@ -32,15 +32,14 @@ jobs:
 
           version=$(jq -er '.version' windows/package.json)
           android=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts)
-          tv=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android-tv/app/build.gradle.kts)
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
             [ "$version" != "$(jq -er '.version' linux/package.json)" ] ||
-            [ "$version" != "$android" ] || [ "$version" != "$tv" ]; then
-            echo "::error::Windows, Linux, Android and Android TV need the same stable version"
+            [ "$version" != "$android" ]; then
+            echo "::error::Windows, Linux and Android need the same stable version"
             exit 1
           fi
 
-          tag="v$version"
+          tag="v$version-fullkvm"
           if release=$(gh release view "$tag" --json isDraft,targetCommitish); then
             if ! jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release" >/dev/null; then
               echo "::error::$tag already exists for a different commit or is published"
@@ -52,7 +51,7 @@ jobs:
               echo "::error::Git tag $tag already exists"
               exit 1
             fi
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Liguni Link $tag" --notes ""
+            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "Liguni Link Pro v$version" --notes ""
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -62,6 +61,7 @@ jobs:
     with:
       tag: ${{ needs.draft.outputs.tag }}
       ref: ${{ github.sha }}
+      edition: full-kvm
 
   linux:
     needs: draft
@@ -69,6 +69,7 @@ jobs:
     with:
       tag: ${{ needs.draft.outputs.tag }}
       ref: ${{ github.sha }}
+      edition: full-kvm
 
   android:
     needs: draft
@@ -76,5 +77,6 @@ jobs:
     with:
       tag: ${{ needs.draft.outputs.tag }}
       ref: ${{ github.sha }}
+      full_only: true
     secrets:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}

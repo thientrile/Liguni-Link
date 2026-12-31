@@ -2506,12 +2506,12 @@ private fun AboutPage(core: Core, v: Int) {
     }
     MacCard(tr("Made by")) {
         MacRow("Inuka Asith", "inukaasith.com", first = true) { Secondary(tr("Portfolio")) { open("https://inukaasith.com") } }
-        MacRow(tr("Source code"), "github.com/thientrile/TwinDesk") { Secondary("GitHub") { open("https://github.com/thientrile/TwinDesk") } }
+        MacRow(tr("Source code"), "github.com/thientrile/Liguni-Link") { Secondary("GitHub") { open("https://github.com/thientrile/Liguni-Link") } }
         MacRow(tr("Releases"), tr("New versions for every platform")) { Secondary(tr("Open")) { open(Updates.RELEASES) } }
     }
     MacCard(tr("License")) {
         MacRow(tr("GNU General Public License v3"), tr("Free and open source. Copyright © 2026 inukaasith"), first = true) {
-            Secondary(tr("Read")) { open("https://github.com/thientrile/TwinDesk/blob/main/LICENSE") }
+            Secondary(tr("Read")) { open("https://github.com/thientrile/Liguni-Link/blob/main/LICENSE") }
         }
         MacRow(tr("Screen, input and sound over wireless debugging"), "scrcpy-server (Apache-2.0)")
         MacRow(tr("Network"), "OkHttp (Apache-2.0)")

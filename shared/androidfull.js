@@ -14,7 +14,7 @@ const path = require('path');
 const { digestOf } = require('./selfupdate.js');
 
 const MAC = process.platform === 'darwin';
-const REPO = MAC ? 'InukaAsith/TwinDesk' : 'thientrile/TwinDesk';
+const REPO = MAC ? 'InukaAsith/TwinDesk' : 'thientrile/Liguni-Link';
 const NAME = (version) => `TwinDesk-${version}-full.apk`;
 const inflight = new Map(); // one download per file at a time
 let partSeq = 0;
@@ -58,7 +58,7 @@ async function downloadApk({ cacheDir, version, fetch = globalThis.fetch, onProg
   const name = NAME(version);
   if (fs.existsSync(file)) return file; // checked when it was downloaded (renamed into place only then)
   const head = { 'User-Agent': 'TwinDesk', Accept: 'application/vnd.github+json' };
-  const rel = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/v${version}`, { headers: head });
+  const rel = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/v${version}${MAC ? '' : '-fullkvm'}`, { headers: head });
   if (rel.status === 404) throw new Error(`TwinDesk ${version} isn’t released on GitHub yet`);
   if (!rel.ok) throw new Error(`GitHub didn’t answer (${rel.status})`);
   const asset = ((await rel.json()).assets || []).find((a) => a && a.name === name);

@@ -282,7 +282,7 @@
 
   // ---- the tour -----------------------------------------------------------------------------------
 
-  const forkReleases = 'https://github.com/thientrile/TwinDesk/releases';
+  const forkReleases = 'https://github.com/thientrile/Liguni-Link/releases';
   const LINK = { iphone: 'https://twindesk.org/#iphone', android: MAC ? 'https://twindesk.org/#android' : forkReleases, download: MAC ? 'https://twindesk.org/#download' : forkReleases };
   const NAMES = { iphone: 'iPhone', android: 'Android', mac: 'Mac', win: 'Windows PC', linux: 'Linux computer' };
 

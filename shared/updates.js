@@ -13,7 +13,7 @@
 
 const I18n = require('./i18n.js');
 const REPO = 'InukaAsith/TwinDesk';
-const FORK = 'thientrile/TwinDesk';
+const FORK = 'thientrile/Liguni-Link';
 const FIRST_DELAY = 15 * 1000;
 const EVERY = 6 * 60 * 60 * 1000;
 const CHECK_MS = 15000;
@@ -199,22 +199,29 @@ class Updates {
     if (this.store || this.status.checking) return;
     this._set({ checking: true, error: '', promptUpdate: false });
     try {
-      const url = `https://api.github.com/repos/${this.repo}/releases/latest?_=${Date.now()}`;
+      const pro = this.full && this.repo === FORK;
+      const endpoint = pro ? 'releases?per_page=30&' : 'releases/latest?';
+      const url = `https://api.github.com/repos/${this.repo}/${endpoint}_=${Date.now()}`;
       const res = await this.fetch(url, {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': `TwinDesk/${this.current}` },
         cache: 'no-store',
         signal: AbortSignal.timeout(this.timeoutMs),
       });
-      if (res.status === 404) {
+      if (!res.ok && res.status !== 404) throw new Error(res.status === 403 ? 'GitHub is busy, try again later' : `GitHub answered ${res.status}`);
+      const body = res.ok ? await res.json() : null;
+      const r = pro && body ? body
+        .filter((release) => !release.draft && /^v\d+\.\d+\.\d+-fullkvm$/.test(release.tag_name) &&
+          pickAsset(release.assets, this.platform, this.arch, this.prefer, true))
+        .sort((a, b) => compare(b.tag_name, a.tag_name))[0] : body;
+      if (!r) {
         return this._set({
           checking: false, latest: null, name: '', available: false, download: null,
           releaseUrl: this.releases, releaseNotes: '', publishedAt: '', noReleases: true,
           checkedAt: Date.now(), skipped: false, promptUpdate: false,
         });
       }
-      if (!res.ok) throw new Error(res.status === 403 ? 'GitHub is busy, try again later' : `GitHub answered ${res.status}`);
-      const r = await res.json();
-      const latest = String(r.tag_name || r.name || '').replace(/^v/i, '');
+      const tag = String(r.tag_name || r.name || '').replace(/^v/i, '');
+      const latest = pro ? tag.replace(/-fullkvm$/, '') : tag;
       if (!parse(latest)) throw new Error('The latest release has no version number');
       const available = compare(latest, this.current) > 0;
       const download = pickAsset(r.assets, this.platform, this.arch, this.prefer, this.full);

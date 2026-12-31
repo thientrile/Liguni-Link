@@ -284,7 +284,7 @@ async function pack(arch) {
         uninstallerIcon: path.join(__dirname, 'icon.ico'),
         license: path.join(ROOT, 'LICENSE'),
         include: path.join(__dirname, FULL_KVM ? 'installer-fullkvm.nsh' : 'installer.nsh'),
-        shortcutName: FULL_KVM ? 'TwinDesk' : 'Liguni Link',
+        shortcutName: FULL_KVM ? 'Liguni Link Pro' : 'Liguni Link',
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
         runAfterFinish: true,
