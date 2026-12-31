@@ -11,6 +11,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Base64
 import java.io.ByteArrayOutputStream
@@ -18,6 +19,20 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import org.json.JSONArray
 import org.json.JSONObject
+
+enum class NotificationScreen(val key: String) {
+    ALWAYS("always"), ON("on"), OFF("off");
+
+    fun allows(interactive: Boolean?): Boolean = when (this) {
+        ALWAYS -> true
+        ON -> interactive == true
+        OFF -> interactive == false
+    }
+
+    companion object {
+        fun from(key: String) = entries.firstOrNull { it.key == key } ?: ALWAYS
+    }
+}
 
 class Notifs(core: Core) : Feature(core) {
     @Volatile var peerAccepts = false; private set
@@ -28,6 +43,12 @@ class Notifs(core: Core) : Feature(core) {
     @Volatile var sent = 0; private set
     @Volatile var shown = 0; private set
     private val muted get() = core.store.prefsSet("notifs.muted")
+    val screenMode get() = NotificationScreen.from(core.store.prefsString("notifs.screen", ""))
+
+    fun setScreenMode(key: String) {
+        core.store.setPrefsString("notifs.screen", NotificationScreen.from(key).key)
+        core.changed()
+    }
 
     // Per app (#102): the apps that had a notification to send, each with its own switch on the
     // Notifications page (on unless muted). Kept across restarts, up to 200.
@@ -317,6 +338,7 @@ class Notifs(core: Core) : Feature(core) {
         if (n.category == Notification.CATEGORY_CALL && core.hub.callsOn) return // the computer shows the call itself
         seen(pkg)
         if (!sends(pkg)) return
+        if (!held && !screenMode.allows(core.ctx.getSystemService(PowerManager::class.java)?.isInteractive)) return
 
         val x = n.extras
         val title = extractTitle(x)

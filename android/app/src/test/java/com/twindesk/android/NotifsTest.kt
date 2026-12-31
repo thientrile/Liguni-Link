@@ -11,6 +11,18 @@ class NotifsTest {
     private val cls = "com.twindesk.android.NotifListener"
 
     @Test
+    fun sharingCanFollowThePhonesScreen() {
+        assertTrue(NotificationScreen.from("").allows(null))
+        assertTrue(NotificationScreen.from("unknown").allows(true))
+        assertTrue(NotificationScreen.ON.allows(true))
+        assertFalse(NotificationScreen.ON.allows(false))
+        assertFalse(NotificationScreen.ON.allows(null))
+        assertTrue(NotificationScreen.OFF.allows(false))
+        assertFalse(NotificationScreen.OFF.allows(true))
+        assertFalse(NotificationScreen.OFF.allows(null))
+    }
+
+    @Test
     fun longAndShortFormsBothCount() {
         assertTrue(listenerListed("$pkg/$cls", pkg, cls))
         assertTrue(listenerListed("$pkg/.NotifListener", pkg, cls))

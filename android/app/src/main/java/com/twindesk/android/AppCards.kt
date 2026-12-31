@@ -102,7 +102,11 @@ fun NotifAppsCard(core: Core, name: String) {
     // Captures of the card lambda. Allow mode can change while the app list and the send count do
     // not, and Show all is local state the lambda would not treat as a new capture.
     val allow = n.allowMode
+    val screen = n.screenMode
     val shown = if (all || q.isNotBlank()) list else list.take(FIRST)
+    MacCard(tr("Share notifications when")) {
+        Choice(listOf("always" to tr("Always"), "off" to tr("Screen is off"), "on" to tr("Screen is on")), screen.key, n::setScreenMode)
+    }
     MacCard(tr("Apps"), action = {
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             TextButton(onClick = { n.setAll(list.map { it.pkg }, true) }) { Text(tr("All"), color = pal.accent, fontSize = 13.sp) }

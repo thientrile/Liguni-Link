@@ -1,4 +1,5 @@
 {
+  "Always": "",
   "Nothing connected": "Нічого не підключено",
   " (optional)": " (необов’язково)",
   " and {count} more": " та {count} тощо",
@@ -211,6 +212,8 @@
   "Not confirmed on the phone": "Не підтверджено по телефону",
   "On-screen gamepad": "Екранний геймпад",
   "Opacity": "Непрозорість",
+  "Screen is off": "",
+  "Screen is on": "",
   "Set up a fingerprint on this phone first": "Спочатку налаштуйте розпізнавання відбитків пальців на цьому телефоні",
   "Drag to move · tap to change": "Перетягніть, щоб перемістити · натисніть, щоб змінити",
   "Drop on the phone window": "Наведіть курсор на вікно телефону",
@@ -309,6 +312,7 @@
   "Pairing no longer accepted": "Реєстрація пар більше не приймається",
   "Reconnect paused": "Відновлення з'єднання призупинено",
   "Round-trip time": "Час передавання туди й назад",
+  "Share notifications when": "",
   "Stream": "Трансляція",
   "Tap to confirm with your fingerprint": "Натисніть, щоб підтвердити за допомогою відбитка пальця",
   "Tap to unlock it with your fingerprint": "Натисніть, щоб розблокувати за допомогою відбитка пальця",

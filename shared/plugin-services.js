@@ -718,6 +718,14 @@ function phone(S) {
     }),
     notifications: {
       list: (dev) => { const id = notifs(dev); return (S.d.notifs.history || []).filter((x) => mine(x, id)).map((x) => ({ id: x.id, app: x.app, appName: x.appName, title: x.title, text: x.body, at: x.at, reply: !!x.reply, picture: !!x.pic, actions: (x.actions || []).map((a, i) => ({ i, label: typeof a === 'string' ? a : str(a && (a.title || a.label || a.t), 100) })) })); },
+      open: (nid, dev) => {
+        const id = notifs(dev), notice = item(id, nid), origin = notice.origin || id;
+        if (S.net().info(S.phone(origin)).os !== 'android') refuse('Opening a notification app needs Android');
+        const { views } = S.unit(origin);
+        if (!notice.app || !views || !views.openNotified) refuse('That app cannot open on this computer');
+        views.openNotified(notice.app, notice.appName);
+        return true;
+      },
       // The picture it came with (a photo in a chat, a video's), a data URL or ''. Only when asked: they are large.
       picture: (nid, dev) => { const id = notifs(dev), x = (S.d.notifs.history || []).find((y) => y.id === nid && mine(y, id)); return (x && x.pic) || ''; },
       reply: (nid, text, dev) => { item(notifs(dev), nid); return S.call('notifReply', { id: String(nid), text: str(text, 2000) }); },

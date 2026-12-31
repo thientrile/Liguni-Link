@@ -166,6 +166,7 @@ object SearchIndex {
         Entry("Notification access", { tr("Notification access") }, "This device’s notifications", "Notifications", ""),
         Entry("Wireless debugging", { tr("Wireless debugging") }, "This device’s notifications", "Notifications", ""),
         Entry("Task alerts", { tr("Task alerts") }, "", "Notifications", ""),
+        Entry("Share notifications when", { tr("Share notifications when") }, "", "Notifications", ""),
         Entry("Apps", { tr("Apps") }, "", "Notifications", ""),
         Entry("Loading apps…", { tr("Loading apps…") }, "Apps", "Notifications", ""),
         Entry("Copy files", { tr("Copy files") }, "Send to {name}", "Files", ""),
