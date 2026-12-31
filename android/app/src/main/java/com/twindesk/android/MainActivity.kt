@@ -280,7 +280,16 @@ private fun wifiOnly(core: Core, t: Tab) = (t == Tab.Sound || t == Tab.Photos) &
 @Composable
 fun App(core: Core, resumed: Int) {
     val v by core.version.collectAsState()
-    @Suppress("UNUSED_EXPRESSION") v; @Suppress("UNUSED_EXPRESSION") resumed // re-read Core on every bump
+    @Suppress("UNUSED_EXPRESSION") v // re-read Core on every bump
+    val unlockRequest = core.unlock.pending
+    val activity = LocalContext.current as? Activity
+    var prompted by remember(unlockRequest) { mutableStateOf(false) }
+    LaunchedEffect(unlockRequest, resumed) {
+        if (unlockRequest != null && activity != null && MainActivity.shown && !prompted) {
+            prompted = true
+            core.unlock.prompt(activity)
+        }
+    }
     // Connected (to a computer or a phone): its Home (from Connection). General › Startup › Open TwinDesk to:
     // Home, or Connection while nothing is connected.
     val connected = core.host != null || core.peer.connected
@@ -923,18 +932,15 @@ internal fun ComputerCard(core: Core, name: String) {
     }
 }
 
-// Biometric unlock on Overview: Unlock while the computer is locked, and the prompt for what it asks.
+// Biometric unlock on Overview: setup, state and the Unlock button.
 @Composable
 internal fun UnlockCard(core: Core, name: String) {
     @Suppress("UNUSED_VARIABLE") val v = core.version.collectAsState().value
     val u = core.unlock
-    val act = LocalContext.current as? Activity
-    val p = u.pending
-    LaunchedEffect(p) { if (p != null && act != null) u.prompt(act) }
+    if (!u.showCard()) return
     val s = u.state
     // Off on this phone: the computer still says whether it lets phones unlock it; then Turn on is offered here.
     if (!u.on) {
-        if (s == null || !s.on || !u.supported()) return
         MacCard(tr("Biometric unlock")) {
             MacRow(name, tr("Unlock {computer} with your fingerprint", "computer" to name), true) {
                 ChipButton({ u.on = true }, Modifier) { Text(tr("Turn on"), color = pal.text, maxLines = 1) }
@@ -944,14 +950,12 @@ internal fun UnlockCard(core: Core, name: String) {
     }
     // Turned on here, connected, and the computer says nothing of it: it isn't TwinDesk Professional.
     if (s == null) {
-        if (!u.connected) return
         MacCard(tr("Biometric unlock")) {
             MacRow(name, tr("Requires TwinDesk Professional (free)"), true)
         }
         return
     }
     val line = u.note
-    if (!s.set && !s.on && line.isEmpty()) return
     MacCard(tr("Biometric unlock")) {
         // Allowed there but not added yet: where to add it.
         if (!s.set) MacRow(name, tr("Computer: Phone unlock › Add a device"), true)

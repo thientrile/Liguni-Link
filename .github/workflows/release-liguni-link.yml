@@ -80,3 +80,18 @@ jobs:
       full_only: true
     secrets:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+
+  publish:
+    needs: [draft, windows, linux, android]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish the completed release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: |
+          gh release view "$TAG" --json isDraft,targetCommitish |
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha'
+          gh release edit "$TAG" --draft=false --prerelease --target "$GITHUB_SHA"

@@ -80,6 +80,12 @@ class Unlock(core: Core) : Feature(core) {
         return hasKey(s.key).also { keySeen = s to it }
     }
 
+    fun showCard(): Boolean = state.let { s ->
+        if (!on) s?.on == true && supported()
+        else if (s == null) connected
+        else s.set || s.on || note.isNotEmpty()
+    }
+
     fun canUnlockHost(): Boolean = state?.let { it.locked && on && keyHere() } == true
 
     var on: Boolean

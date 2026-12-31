@@ -14,8 +14,9 @@ repository and use the same key on every release. An in-place update of an
 existing APK requires a compatible signing key.
 
 Run **Release Liguni Link Pro** from `main`. The tag comes from the version in
-the source. Wait for all platform jobs, then review and publish the draft.
-To retry an existing draft, rerun the workflow from the same commit.
+the source. After the Windows, Linux (including Arch), and Android jobs succeed,
+the workflow publishes the prerelease. A failed build leaves the release as a
+draft. To retry that draft, rerun the workflow from the same commit.
 
 ## Switch devices
 
