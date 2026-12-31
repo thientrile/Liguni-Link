@@ -112,6 +112,10 @@ for (const locale of I18n.LANGUAGES.filter((l) => l !== 'en')) {
   for (const [key, text] of Object.entries(en)) {
     assert.ok(typeof catalog[key] === 'string' && catalog[key].trim(), `${locale} translation for ${key}`);
     assert.deepStrictEqual(placeholders(catalog[key]), placeholders(text), `${locale} placeholders for ${key}`);
+    if (locale === 'vi') {
+      const shortcuts = (s) => (s.match(/[⌘⌃⌥⇧]+/g) || []).sort();
+      assert.deepStrictEqual(shortcuts(catalog[key]), shortcuts(text), `Vietnamese shortcut symbols for ${key}`);
+    }
   }
   for (const key of extraKeys) {
     assert.ok(typeof catalog[key] === 'string' && catalog[key].trim(), `${locale} translation for ${key}`);

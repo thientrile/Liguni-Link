@@ -79,7 +79,11 @@ for (const [lang, res] of Object.entries(LANGS)) {
   assert.deepStrictEqual(have.filter((k) => !wanted.includes(k)), [], `no text the app no longer uses in ${lang}`);
   for (const [k, v] of Object.entries(catalog)) {
     assert.ok(typeof v === 'string', `a ${lang} translation for ${k}`);
-    if (lang === 'vi') assert.ok(v.trim(), `a non-empty Vietnamese translation for ${k}`);
+    if (lang === 'vi') {
+      assert.ok(v.trim(), `a non-empty Vietnamese translation for ${k}`);
+      const shortcuts = (s) => (s.match(/[⌘⌃⌥⇧]+/g) || []).sort();
+      assert.deepStrictEqual(shortcuts(v), shortcuts(k.slice(k.indexOf('|') + 1)), `Vietnamese shortcut symbols for ${k}`);
+    }
     if (!v.trim()) continue; // not translated yet: shown in English (TRANSLATIONS.md)
     assert.deepStrictEqual(placeholders(v), placeholders(k), `${lang} placeholders for ${k}`);
     assert.ok(!v.includes('|'), `no context left in the ${lang} translation of ${k}`);
