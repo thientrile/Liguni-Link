@@ -28,6 +28,18 @@ About prs merging, I usually do edits on top of prs and some get closed and idea
 
 No pr is allowed to change license without a prior talk in issues.
 
+## Running tests on a VPS
+
+If GitHub-hosted CI is unavailable, check out the commit you want to test on a
+Linux VPS with Git, Bash, OpenSSL, and Node.js 22 (including npm). From the checkout, run:
+
+```sh
+bash tools/ci-vps.sh
+```
+
+This runs the same shared tests and JavaScript syntax checks as the GitHub
+`Test` workflow. The result is reported in the terminal.
+
 ## Translations
 
 How to fix or add a language: [TRANSLATIONS.md](TRANSLATIONS.md).
