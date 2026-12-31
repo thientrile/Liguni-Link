@@ -58,10 +58,18 @@ async function downloadApk({ cacheDir, version, fetch = globalThis.fetch, onProg
   const name = NAME(version);
   if (fs.existsSync(file)) return file; // checked when it was downloaded (renamed into place only then)
   const head = { 'User-Agent': 'TwinDesk', Accept: 'application/vnd.github+json' };
-  const rel = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/v${version}${MAC ? '' : '-fullkvm'}`, { headers: head });
-  if (rel.status === 404) throw new Error(`TwinDesk ${version} isn’t released on GitHub yet`);
-  if (!rel.ok) throw new Error(`GitHub didn’t answer (${rel.status})`);
-  const asset = ((await rel.json()).assets || []).find((a) => a && a.name === name);
+  const tags = MAC ? [`v${version}`] : [`v${version}-fullkvm`, `v${version}`];
+  let released = false;
+  let asset;
+  for (const tag of tags) {
+    const rel = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`, { headers: head });
+    if (rel.status === 404) continue;
+    if (!rel.ok) throw new Error(`GitHub didn’t answer (${rel.status})`);
+    released = true;
+    asset = ((await rel.json()).assets || []).find((a) => a && a.name === name);
+    if (asset) break;
+  }
+  if (!released) throw new Error(`TwinDesk ${version} isn’t released on GitHub yet`);
   if (!asset) throw new Error(`the ${version} release has no ${name}`);
   const want = digestOf(asset);
   const res = await fetch(asset.browser_download_url, { headers: { 'User-Agent': 'TwinDesk' }, redirect: 'follow' });

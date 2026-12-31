@@ -69,6 +69,7 @@ jobs:
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$DEB"
           SUM=$(sha256sum "$DEB" | cut -d' ' -f1)
           sed -i -e "s/^pkgname=.*/pkgname=$PKG/" -e "s/^pkgver=.*/pkgver=$VER/" \
+            -e "s|^url=.*|url=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY\"|" \
             -e "s/^_tag=.*/_tag=$TAG/" -e "s/^_deb=.*/_deb=$DEB/" \
             -e "s/^pkgrel=.*/pkgrel=1/" -e "s/^sha256sums=.*/sha256sums=('$SUM')/" PKGBUILD
           grep -E '^(pkgname|pkgver|pkgrel|sha256sums)=' PKGBUILD

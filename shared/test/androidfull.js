@@ -49,6 +49,13 @@ function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body } = {
   assert.ok(!fs.existsSync(got), 'a wrong file is not kept');
   await assert.rejects(fullApk({ ...none, fetch: fakeFetch({ release: false }).fetch }), /isn’t released/);
 
+  if (process.platform !== 'darwin') {
+    const fallback = fakeFetch();
+    const fetch = (url) => url.endsWith('-fullkvm') ? { status: 404 } : fallback.fetch(url);
+    assert.strictEqual(await fullApk({ ...none, fetch }), got);
+    assert.ok(fallback.calls[0].endsWith('/releases/tags/v3.3.3'));
+  }
+
   const vendor = path.join(base, 'vendor.apk');
   fs.writeFileSync(vendor, 'x');
   const f3 = fakeFetch();
