@@ -130,7 +130,7 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   };
   const wins = [{ wid: 7, app: 'Editor', title: 'a.txt' }, { wid: 8, app: 'Browser', title: 'Home' }];
   const did = [];
-  const notifs = { history: [{ id: 'n1', app: 'com.example.chat', appName: 'Chat', title: 'Hi', from: 'phone1' }], act: () => true, dismiss: () => true };
+  const notifs = { history: [{ id: 'n1', app: 'com.example.chat', appName: 'Chat', title: 'Hi', from: 'phone1' }, { id: 'phone1\nn2', key: 'n2', app: 'com.example.mail', appName: 'Mail', from: 'phone1' }], act: () => true, dismiss: () => true };
   const services = new PluginServices({
     system: 'win', net: () => host.net, log: () => {}, electron, windows: () => ({ confirm: async (id, name, o) => { did.push([id, name, o.title]); return 'deny'; }, open: () => ({ on() {} }) }),
     deckSys: { wins: async () => ({ windows: wins, front: 7 }), apps: async () => [{ id: 'x', name: 'X' }], audio: async () => ({ volume: 0.5 }), volume: async (v) => did.push(['volume', v]), caps: () => ({}) },
@@ -186,9 +186,10 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   assert.deepStrictEqual(await cap('phone.photos.list', {}, 'phone1'), { items: [], more: true, next: '17:4' });
   await assert.rejects(cap('phone.files.list', '../etc'), /path/);
   await assert.rejects(cap('phone.calls.log', 'phone9'), /isn’t connected/);
-  assert.strictEqual((await cap('phone.notifications.list')).length, 1);
+  assert.strictEqual((await cap('phone.notifications.list')).length, 2);
   assert.strictEqual(await cap('phone.notifications.open', 'n1', 'phone1'), true);
-  assert.deepStrictEqual(opened, [['com.example.chat', 'Chat']]);
+  assert.strictEqual(await cap('phone.notifications.open', 'n2', 'phone1'), true);
+  assert.deepStrictEqual(opened, [['com.example.chat', 'Chat'], ['com.example.mail', 'Mail']]);
   await assert.rejects(cap('phone.notifications.open', 'missing', 'phone1'), /notification is gone/);
   await assert.rejects(cap('phone.notifications.open', 'n1', 'phone9'), /isn’t connected/);
   settings.notifs.receive = false;
