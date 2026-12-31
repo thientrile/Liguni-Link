@@ -1072,6 +1072,25 @@ function flick(S, h) {
 
 const CAPS = {
   actions, events, phone, control, shortcuts,
+  calendar: (S) => ({
+    events: async (from, to, dev) => {
+      const id = S.phone(dev), type = T.CALENDAR_EVENTS;
+      if (S.net().info(id).os !== 'android') refuse('Phone calendar needs Android');
+      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from ||
+          to - from > 50 * 86400000 || to > 253402300799999) refuse('Invalid calendar date range');
+      const ref = crypto.randomUUID();
+      const reply = await S.ask(id, { t: type, ref, from, to }, type, (m) => m.ref === ref);
+      if (reply.error === 'off') refuse('Allow calendar sharing for this computer in Liguni Link on your phone');
+      if (reply.error === 'permission') refuse('Allow the Calendar permission on your phone');
+      if (reply.error === 'away') refuse('Your phone isn’t near this computer');
+      if (reply.error === 'bluetooth') refuse('Connect the phone over Wi-Fi or USB to read its calendar');
+      if (reply.error === 'many') refuse('Too many calendar events in this date range');
+      if (reply.error || !Array.isArray(reply.events)) refuse('The phone couldn’t read its calendar');
+      return reply.events.slice(0, 160).filter((e) => e && Number.isSafeInteger(e.start) &&
+        Number.isSafeInteger(e.end) && e.start >= 0 && e.end >= e.start && e.end <= 253402300799999)
+        .map((e) => ({ title: str(e.title, 160), place: str(e.place, 80), start: e.start, end: e.end, day: e.day === true }));
+    },
+  }),
   confirm: (S, h) => (o) => S.windows().confirm(h.id, h.m.name, o),
   window: (S, h) => ({
     open: (o) => S.windows().open(h.id, o, h.safe),

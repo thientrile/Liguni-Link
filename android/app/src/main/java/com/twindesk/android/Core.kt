@@ -143,6 +143,7 @@ class Core private constructor(val ctx: Context) : Link.Events {
     val wakePc = WakePc(this) // how to wake the computers over the network (Widgets.kt)
     val widgets = Widgets(this) // the home screen widgets: nothing runs until one is placed
     val taskAlerts = TaskAlerts(this) // terminal task alerts from the computer (TaskAlerts.kt, docs/local-api.md)
+    val calendar = PhoneCalendar(this)
     // Connect with Android: another phone, on a session of its own beside the computer's (Peer.kt).
     // Not a Feature: the computer's messages never reach it, nor its the computer.
     val peer = Peer(this)
@@ -322,6 +323,9 @@ class Core private constructor(val ctx: Context) : Link.Events {
         Notify.channels(ctx)
         changed()
     }
+
+    fun calendarAway(request: JSONObject): Boolean =
+        nearSlot.asks { it.refuses(Proto.T.CALENDAR_EVENTS, request) }
 
     fun changed() {
         // (runCatching: discovery may report before every feature exists)
@@ -615,6 +619,7 @@ class Core private constructor(val ctx: Context) : Link.Events {
                 return@post
             }
             if (t == "near.lock") { nearSlot.lock(m.optBoolean("on"))?.onMessage(t, m); return@post }
+            if (t == Proto.T.CALENDAR_EVENTS) { calendar.receive(m, route); return@post }
             if (nearSlot.asks { it.refuses(t, m) || it.onMessage(t, m) }) return@post // away from the computer (Near.kt)
             for (f in features) {
                 val mine = try {

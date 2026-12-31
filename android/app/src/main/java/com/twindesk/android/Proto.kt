@@ -169,6 +169,7 @@ object Proto {
         const val CALL_DONE = "call.done"
         const val CALL_LOG = "call.log"
         const val CONTACTS = "contacts"
+        const val CALENDAR_EVENTS = "calendar.events"
         const val SMS_THREADS = "sms.threads"
         const val SMS_THREAD = "sms.thread"
         const val SMS_PART = "sms.part"

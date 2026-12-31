@@ -398,6 +398,7 @@
       CALL_DONE: 'call.done', // phone->computer {a, ok, error?, onPhone?}
       CALL_LOG: 'call.log', // computer->phone {n} | phone->computer {items: [{number, name, type: 'in'|'out'|'missed'|'rejected'|'blocked', at, dur}]}
       CONTACTS: 'contacts', // computer->phone {q} | phone->computer {q, items: [{name, numbers: [{n, label}]}]}
+      CALENDAR_EVENTS: 'calendar.events', // computer->Android {ref, from, to} | phone->computer {ref, events} or {ref, error}
       SMS_THREADS: 'sms.threads', // computer->phone {n} | phone->computer {items: [{id, addrs, name, snippet, at, unread, out}]}
       SMS_THREAD: 'sms.thread', // computer->phone {id, before?, n} | phone->computer {id, before, items: [{id, body, at, out, from, status, parts?: [{id, type}]}], more}
       SMS_PART: 'sms.part', // computer->phone {id}: an MMS picture | phone->computer {id, data}
