@@ -14,6 +14,9 @@ on:
       edition:
         type: string
         required: true
+      deb_artifact:
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       tag:
@@ -49,12 +52,19 @@ jobs:
         with:
           ref: ${{ inputs.ref || 'main' }}
 
-      # Downloaded here, not by makepkg: a draft's files aren't at the public URL yet. makepkg uses
-      # the file already in the folder under the source's name.
+      - name: Download the Linux build
+        if: inputs.deb_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.deb_artifact }}
+          path: ${{ runner.temp }}/linux-build
+
+      # makepkg uses the downloaded file under the recipe's source name.
       - name: Fetch the .deb and set the version
         working-directory: linux/aur
         env:
           GH_TOKEN: ${{ github.token }}
+          DEB_ARTIFACT: ${{ inputs.deb_artifact }}
         shell: bash
         run: |
           # Full KVM can share vX.Y.Z or have its own vX.Y.Z-fullkvm release.
@@ -66,12 +76,20 @@ jobs:
           PRODUCT=TwinDesk
           if [ "$PKG" = twindesk-fullkvm-bin ]; then PRODUCT=TwinDesk-FullKVM; fi
           DEB="$PRODUCT-$VER-amd64.deb"
-          if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
-            branded="${DEB/TwinDesk-/Liguni-Link-}"
-            assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-            if grep -Fxq "$branded" <<< "$assets"; then DEB="$branded"; fi
+          if [ -n "$DEB_ARTIFACT" ]; then
+            source="$RUNNER_TEMP/linux-build/$DEB"
+            if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+              DEB="${DEB/TwinDesk-/Liguni-Link-}"
+            fi
+            cp -- "$source" "$DEB"
+          else
+            if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+              branded="${DEB/TwinDesk-/Liguni-Link-}"
+              assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+              if grep -Fxq "$branded" <<< "$assets"; then DEB="$branded"; fi
+            fi
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$DEB"
           fi
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$DEB"
           SUM=$(sha256sum "$DEB" | cut -d' ' -f1)
           sed -i -e "s/^pkgname=.*/pkgname=$PKG/" -e "s/^pkgver=.*/pkgver=$VER/" \
             -e "s|^url=.*|url=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY\"|" \
@@ -113,6 +131,7 @@ jobs:
         with:
           name: ${{ inputs.edition == 'full-kvm' && 'twindesk-fullkvm-aur' || 'twindesk-aur' }}
           include-hidden-files: true # .SRCINFO
+          overwrite: true
           path: |
             linux/aur/PKGBUILD
             linux/aur/.SRCINFO
@@ -120,6 +139,7 @@ jobs:
 
       # The package onto the release too, for `pacman -U` (the updater takes only .deb and .AppImage).
       - name: Upload to the release
+        if: inputs.deb_artifact == ''
         working-directory: linux/aur
         env:
           GH_TOKEN: ${{ github.token }}

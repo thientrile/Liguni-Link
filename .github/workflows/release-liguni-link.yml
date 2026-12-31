@@ -14,7 +14,7 @@ concurrency:
   queue: max
 
 jobs:
-  draft:
+  prepare:
     if: github.repository == 'thientrile/Liguni-Link' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     outputs:
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare the draft
+      - name: Check the release version
         id: release
         shell: bash
         env:
@@ -72,51 +72,97 @@ jobs:
               echo "::error::Git tag $tag already exists"
               exit 1
             fi
-            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "Liguni Link Pro v$version" --notes ""
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   windows:
-    needs: draft
-    if: needs.draft.outputs.tag != ''
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
     uses: ./.github/workflows/release-windows.yml
     with:
-      tag: ${{ needs.draft.outputs.tag }}
+      tag: ''
       ref: ${{ github.sha }}
       edition: full-kvm
 
   linux:
-    needs: draft
-    if: needs.draft.outputs.tag != ''
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
     uses: ./.github/workflows/build-linux.yml
     with:
-      tag: ${{ needs.draft.outputs.tag }}
+      tag: ''
       ref: ${{ github.sha }}
       edition: full-kvm
 
   android:
-    needs: draft
-    if: needs.draft.outputs.tag != ''
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
     uses: ./.github/workflows/build-android.yml
     with:
-      tag: ${{ needs.draft.outputs.tag }}
+      tag: ''
       ref: ${{ github.sha }}
       full_only: true
     secrets:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
 
+  arch:
+    needs: [prepare, linux]
+    if: needs.prepare.outputs.tag != ''
+    uses: ./.github/workflows/build-aur.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+      ref: ${{ github.sha }}
+      edition: full-kvm
+      deb_artifact: twindesk-linux-x64
+
   publish:
-    needs: [draft, windows, linux, android]
-    if: needs.draft.outputs.tag != ''
+    needs: [prepare, windows, linux, android, arch]
+    if: needs.prepare.outputs.tag != ''
     runs-on: ubuntu-24.04
     steps:
+      - name: Download completed builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: twindesk-*
+          path: builds
+
       - name: Publish the completed release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.draft.outputs.tag }}
+          TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          gh release view "$TAG" --json isDraft,targetCommitish |
-            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha'
-          gh release edit "$TAG" --draft=false --prerelease --target "$GITHUB_SHA"
+          version="${TAG#v}"
+          version="${version%-fullkvm}"
+          files=(
+            "twindesk-windows-unsigned/TwinDesk-FullKVM-Setup-$version.exe"
+            "twindesk-windows-unsigned/TwinDesk-FullKVM-Setup-$version-arm64.exe"
+            "twindesk-linux-x64/TwinDesk-FullKVM-$version-amd64.deb"
+            "twindesk-linux-x64/TwinDesk-FullKVM-$version-x86_64.AppImage"
+            "twindesk-linux-arm64/TwinDesk-FullKVM-$version-arm64.deb"
+            "twindesk-linux-arm64/TwinDesk-FullKVM-$version-arm64.AppImage"
+            "twindesk-fullkvm-aur/twindesk-fullkvm-bin-$version-1-x86_64.pkg.tar.zst"
+            "twindesk-android/TwinDesk-$version-full.apk"
+          )
+          mkdir release-assets
+          for file in "${files[@]}"; do
+            if [ ! -s "builds/$file" ]; then
+              echo "::error::Missing or empty release asset: $file"
+              exit 1
+            fi
+            name="${file##*/}"
+            name="${name/#TwinDesk-/Liguni-Link-}"
+            name="${name/#twindesk-/liguni-link-}"
+            cp -- "builds/$file" "release-assets/$name"
+          done
+          # Android 3.6.6 looks for this exact filename prefix when updating.
+          cp -- "release-assets/Liguni-Link-$version-full.apk" "release-assets/TwinDesk-$version-full.apk"
+
+          if release=$(gh release view "$TAG" --json isDraft,targetCommitish); then
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release"
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --draft=false --prerelease
+          else
+            gh release create "$TAG" release-assets/* --prerelease --target "$GITHUB_SHA" \
+              --title "Liguni Link Pro v$version" --notes ""
+          fi

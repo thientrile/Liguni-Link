@@ -132,6 +132,8 @@ jobs:
         with:
           name: twindesk-linux-${{ matrix.arch }}
           path: linux/dist/TwinDesk-*
+          if-no-files-found: error
+          overwrite: true
 
       # Straight onto the release, no download and re-upload.
       - name: Upload to the release

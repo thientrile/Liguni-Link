@@ -2,8 +2,8 @@
 
 **Release Liguni Link Pro** on `thientrile/Liguni-Link:main` builds Windows Full
 KVM installers, Linux Full KVM packages and the full Android phone APK. It
-uploads builds from the same commit to a draft GitHub prerelease tagged
-`vX.Y.Z-fullkvm`.
+keeps builds from the same commit as Actions artifacts, then publishes the full
+set together on GitHub under `vX.Y.Z-fullkvm`.
 
 ## First release
 
@@ -19,9 +19,10 @@ checks that Linux and Android use the same version. It skips an already
 published version. The workflow queues releases when version bumps land close
 together. You can also start it manually from `main`.
 
-After the Windows, Linux (including Arch), and Android jobs succeed, the workflow
-publishes the prerelease. A failed build leaves the release as a draft. To retry
-that draft, rerun the failed workflow from the same commit.
+After the Windows, Linux, Arch, and Android jobs succeed, the workflow checks
+that every installer is present and publishes the prerelease with all files.
+A build failure leaves only the Actions artifacts. Rerun the workflow from the
+same commit to retry a failed build or an interrupted upload.
 
 ## Switch devices
 

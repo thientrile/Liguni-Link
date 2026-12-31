@@ -94,6 +94,8 @@ jobs:
         with:
           name: twindesk-android
           path: android/dist/TwinDesk-*.apk
+          if-no-files-found: error
+          overwrite: true
 
       # Straight onto the release, no download and re-upload.
       - name: Upload to the release
