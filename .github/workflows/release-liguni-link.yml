@@ -66,12 +66,11 @@ jobs:
             exit 1
           fi
 
-          if [ -z "$release" ]; then
-            refs=$(git ls-remote --tags origin "refs/tags/$tag")
-            if [ -n "$refs" ]; then
-              echo "::error::Git tag $tag already exists"
-              exit 1
-            fi
+          ref="refs/tags/$tag"
+          existing=$(git ls-remote --tags origin "$ref")
+          if [ -n "$existing" ] && [ "$existing" != "$(printf '%s\t%s' "$GITHUB_SHA" "$ref")" ]; then
+            echo "::error::Git tag $tag points to a different commit"
+            exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -158,11 +157,26 @@ jobs:
           # Android 3.6.6 looks for this exact filename prefix when updating.
           cp -- "release-assets/Liguni-Link-$version-full.apk" "release-assets/TwinDesk-$version-full.apk"
 
-          if release=$(gh release view "$TAG" --json isDraft,targetCommitish); then
+          release=$(gh release view "$TAG" --json isDraft,targetCommitish) || release=''
+          if [ -n "$release" ]; then
             jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release"
+          fi
+
+          refs="repos/$GITHUB_REPOSITORY/git/refs"
+          ref="refs/tags/$TAG"
+          # Reserve the tag at the build commit before handing it to the release API.
+          if ! gh api --method POST "$refs" -f ref="$ref" -f sha="$GITHUB_SHA" --silent; then
+            actual=$(gh api "$refs/tags/$TAG" --jq '.object.sha')
+            if [ "$actual" != "$GITHUB_SHA" ]; then
+              echo "::error::Git tag $TAG points to a different commit"
+              exit 1
+            fi
+          fi
+
+          if [ -n "$release" ]; then
             gh release upload "$TAG" release-assets/* --clobber
             gh release edit "$TAG" --draft=false --prerelease
           else
-            gh release create "$TAG" release-assets/* --prerelease --target "$GITHUB_SHA" \
+            gh release create "$TAG" release-assets/* --prerelease --verify-tag \
               --title "Liguni Link Pro v$version" --notes ""
           fi
