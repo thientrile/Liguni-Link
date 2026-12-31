@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "TwinDesk"
 include(":app")
+include(":system-bridge:sdk", ":system-bridge:service")

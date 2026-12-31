@@ -73,6 +73,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":system-bridge:sdk"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // Android's own, for tests on the PC (SyncIndex.kt)
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))

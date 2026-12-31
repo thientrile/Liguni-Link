@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="io.liguni.bridge.permission.BIND" />
+    <queries><package android:name="io.liguni.bridge.service" /></queries>
+</manifest>
