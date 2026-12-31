@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: release-liguni-link
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   draft:
@@ -24,9 +24,11 @@ jobs:
 
       - name: Prepare the draft
         id: release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          BEFORE: ${{ github.event.before }}
         run: |
           version=$(jq -er '.version' windows/package.json)
           android=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts)
@@ -35,6 +37,15 @@ jobs:
             [ "$version" != "$android" ]; then
             echo "::error::Windows, Linux and Android need the same stable version"
             exit 1
+          fi
+
+          if [ -n "$BEFORE" ]; then
+            git fetch --no-tags --depth=1 origin "$BEFORE"
+            previous=$(git show FETCH_HEAD:windows/package.json | jq -er '.version')
+            if [ "$version" = "$previous" ]; then
+              echo "The version is still $version"
+              exit 0
+            fi
           fi
 
           tag="v$version-fullkvm"

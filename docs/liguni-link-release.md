@@ -16,7 +16,8 @@ existing APK requires a compatible signing key.
 Merge a version bump into `main` to start **Release Liguni Link Pro**
 automatically. The workflow reads the version from `windows/package.json` and
 checks that Linux and Android use the same version. It skips an already
-published version. You can also start it manually from `main`.
+published version. The workflow queues releases when version bumps land close
+together. You can also start it manually from `main`.
 
 After the Windows, Linux (including Arch), and Android jobs succeed, the workflow
 publishes the prerelease. A failed build leaves the release as a draft. To retry
