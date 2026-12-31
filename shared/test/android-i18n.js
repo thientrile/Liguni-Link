@@ -75,10 +75,11 @@ const resNames = [...fs.readFileSync(path.join(APP, 'res/values/strings.xml'), '
 for (const [lang, res] of Object.entries(LANGS)) {
   const catalog = JSON.parse(fs.readFileSync(path.join(APP, `assets/i18n/${lang}.json`), 'utf8'));
   const have = Object.keys(catalog);
-  if (lang !== 'vi') assert.deepStrictEqual(wanted.filter((k) => !(k in catalog)), [], `every text has ${lang}`);
+  assert.deepStrictEqual(wanted.filter((k) => !(k in catalog)), [], `every text has ${lang}`);
   assert.deepStrictEqual(have.filter((k) => !wanted.includes(k)), [], `no text the app no longer uses in ${lang}`);
   for (const [k, v] of Object.entries(catalog)) {
     assert.ok(typeof v === 'string', `a ${lang} translation for ${k}`);
+    if (lang === 'vi') assert.ok(v.trim(), `a non-empty Vietnamese translation for ${k}`);
     if (!v.trim()) continue; // not translated yet: shown in English (TRANSLATIONS.md)
     assert.deepStrictEqual(placeholders(v), placeholders(k), `${lang} placeholders for ${k}`);
     assert.ok(!v.includes('|'), `no context left in the ${lang} translation of ${k}`);
@@ -86,7 +87,7 @@ for (const [lang, res] of Object.entries(LANGS)) {
   // Android's own labels (share sheet, Quick Settings, shortcuts, Accessibility).
   const xml = fs.readFileSync(path.join(APP, `res/values-${res}/strings.xml`), 'utf8');
   // The widgets' labels (3.4.0) aren't translated yet: Android shows them in English.
-  for (const name of resNames.filter((n) => !n.startsWith('widget_'))) assert.ok(xml.includes(`<string name="${name}">`), `Android's own labels in ${lang}: ${name}`);
+  for (const name of resNames.filter((n) => lang === 'vi' || !n.startsWith('widget_'))) assert.ok(xml.includes(`<string name="${name}">`), `Android's own labels in ${lang}: ${name}`);
 }
 
 // The language picker and the fallbacks (I18n.kt): English keys, the phone's language first.

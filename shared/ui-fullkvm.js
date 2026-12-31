@@ -140,7 +140,7 @@
         els: [list, row, err],
         paint(u) {
           const keys = (u.keys || []).filter((k) => (cls === 'phone' ? !isComputerKey(k) : isComputerKey(k)));
-          const rows = keys.map((k) => UI.row(k.name || t('Device'), [t(KIND[k.kind] || 'Fingerprint'), k.fp ? t('key {fp}', { fp: k.fp }) : '', k.here ? t('connected') : ''].filter(Boolean).join(', '),
+          const rows = keys.map((k) => UI.row(k.name || t('Device'), [t(KIND[k.kind] || 'Fingerprint'), k.fp ? t('key {fp}', { fp: k.fp }) : '', k.here ? t('Connected') : ''].filter(Boolean).join(', '),
             [UI.button(t('Remove'), () => m.call(() => api.unlockDrop(k.id)), 'small')], { literal: false }));
           if (!rows.length) rows.push(UI.row(cls === 'phone' ? t('No phone yet') : t('No computer yet'), cls === 'phone'
             ? t('Add a connected phone: it asks for its fingerprint or Face ID once') : t('Add a connected computer: it asks for Touch ID or Windows Hello once'), []));

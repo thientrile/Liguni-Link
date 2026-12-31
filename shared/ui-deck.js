@@ -207,7 +207,7 @@
       // ago / left in ms → "2 h 13 min", "4 min", "now".
       const dur = (ms) => {
         const m = Math.round(Math.max(0, ms) / 60000);
-        if (m < 1) return t('now');
+        if (m < 1) return t('Now');
         if (m < 60) return t('{n} min', { n: m });
         const h = Math.floor(m / 60);
         return m % 60 ? t('{h} h {m} min', { h, m: m % 60 }) : t('{h} h', { h });
@@ -549,7 +549,7 @@
               const list = (dev && dev.bt && dev.bt.devices) || [];
               out.push(field(t('Device'), pick([
                 { value: '', label: dev ? t('Choose a paired device') : t('Loading…') },
-                ...list.map((d) => ({ value: d.id, label: d.name + (d.connected ? ` (${t('connected')})` : '') })),
+                ...list.map((d) => ({ value: d.id, label: d.name + (d.connected ? ` (${t('Connected')})` : '') })),
                 ...(a.id && !list.some((d) => d.id === a.id) ? [{ value: a.id, label: a.name }] : []),
               ], a.id, (id) => {
                 const d = list.find((x) => x.id === id);

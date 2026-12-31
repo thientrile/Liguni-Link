@@ -2468,6 +2468,8 @@
   "Type on the other computer": "在另一台电脑上打字",
   "Use the phone as a touchpad": "把手机用作触控板",
   "Air mouse": "空中鼠标",
+  "Touchpad": "触控板",
+  "Presentation": "演示",
   "Present slides": "演示幻灯片",
   "Deck: buttons on the phone for the computer": "面板：手机上控制电脑的按钮",
   "Open the Deck": "打开面板",
@@ -4831,4 +4833,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "屏幕、声音、文件、鼠标和键盘都使用 TCP 端口，适合只开放一个端口的网络。请在其他设备要连接的那台电脑上开启。速度会稍慢。需要重新启动",
   "Use 80, 443 or a number from 1024 to 65535": "请使用 80、443 或 1024 到 65535 之间的数字",
   "Port {port} can’t be used here. Use another one": "此处不能使用端口 {port}，请换一个",
+  "Computer key": "电脑密钥",
+  "Relay computer ID": "中继电脑 ID"
 });

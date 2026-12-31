@@ -2458,6 +2458,8 @@
   "Type on the other computer": "Écrire sur l’autre ordinateur",
   "Use the phone as a touchpad": "Utiliser le téléphone comme pavé tactile",
   "Air mouse": "Souris gyroscopique",
+  "Touchpad": "Pavé tactile",
+  "Presentation": "Présentation",
   "Present slides": "Présenter des diapositives",
   "Deck: buttons on the phone for the computer": "Deck : des boutons sur le téléphone pour l’ordinateur",
   "Open the Deck": "Ouvrir le Deck",
@@ -5258,4 +5260,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Écrans, son, fichiers, souris et clavier passent tous par le port TCP, pour les réseaux qui n’en ouvrent qu’un. À activer sur l’ordinateur auquel les autres se connectent. Un peu plus lent. Redémarrage nécessaire",
   "Use 80, 443 or a number from 1024 to 65535": "Utilisez 80, 443 ou un nombre de 1024 à 65535",
   "Port {port} can’t be used here. Use another one": "Le port {port} ne peut pas être utilisé ici. Choisissez-en un autre",
+  "Computer key": "Clé de l’ordinateur",
+  "Relay computer ID": "ID de l’ordinateur sur le relais"
 });

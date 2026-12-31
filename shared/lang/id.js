@@ -2436,6 +2436,8 @@
   "Type on the other computer": "Type on the other computer",
   "Use the phone as a touchpad": "Use the phone as a touchpad",
   "Air mouse": "Air mouse",
+  "Touchpad": "Touchpad",
+  "Presentation": "Presentation",
   "Present slides": "Present slides",
   "Deck: buttons on the phone for the computer": "Deck: buttons on the phone for the computer",
   "Open the Deck": "Open the Deck",
@@ -4828,4 +4830,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Layar, suara, file, mouse, dan keyboard semuanya memakai port TCP, untuk jaringan yang hanya membuka satu. Aktifkan di komputer tempat yang lain terhubung. Sedikit lebih lambat. Perlu mulai ulang",
   "Use 80, 443 or a number from 1024 to 65535": "Gunakan 80, 443, atau angka dari 1024 sampai 65535",
   "Port {port} can’t be used here. Use another one": "Port {port} tidak bisa dipakai di sini. Gunakan yang lain",
+  "Computer key": "Kunci komputer",
+  "Relay computer ID": "ID komputer di relai"
 });

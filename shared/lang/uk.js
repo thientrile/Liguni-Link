@@ -2467,6 +2467,8 @@
   "Type on the other computer": "Набирайте текст на іншому комп’ютері",
   "Use the phone as a touchpad": "Використовуйте телефон як тачпад",
   "Air mouse": "Повітряна миша",
+  "Touchpad": "Тачпад",
+  "Presentation": "Презентація",
   "Present slides": "Показувати слайди",
   "Deck: buttons on the phone for the computer": "Deck: кнопки на телефоні для комп’ютера",
   "Open the Deck": "Відкрити панель кнопок",
@@ -4828,4 +4830,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "Екрани, звук, файли, миша й клавіатура йдуть через порт TCP, для мереж, де відкрито лише один. Увімкніть на комп’ютері, до якого підключаються інші. Трохи повільніше. Потрібен перезапуск",
   "Use 80, 443 or a number from 1024 to 65535": "Вкажіть 80, 443 або число від 1024 до 65535",
   "Port {port} can’t be used here. Use another one": "Порт {port} тут використати не можна. Вкажіть інший",
+  "Computer key": "Ключ комп’ютера",
+  "Relay computer ID": "Ідентифікатор комп’ютера на ретрансляторі"
 });

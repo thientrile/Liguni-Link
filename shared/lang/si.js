@@ -2467,6 +2467,8 @@
   "Type on the other computer": "අනෙක් පරිගණකයේ ටයිප් කරන්න",
   "Use the phone as a touchpad": "දුරකථනය touchpad එකක් ලෙස භාවිත කරන්න",
   "Air mouse": "Air mouse",
+  "Touchpad": "Touchpad",
+  "Presentation": "ඉදිරිපත් කිරීම",
   "Present slides": "Slides ඉදිරිපත් කරන්න",
   "Deck: buttons on the phone for the computer": "Deck: පරිගණකය සඳහා දුරකථනයේ බොත්තම්",
   "Open the Deck": "Deck විවෘත කරන්න",
@@ -4828,4 +4830,6 @@
   "Screens, sound, files, mouse and keyboard all use the TCP port, for networks that open only one. Turn it on on the computer the others connect to. A little slower. Needs a restart": "තිර, ශබ්දය, ගොනු, මූසිකය සහ යතුරුපුවරුව සියල්ල TCP තොට භාවිත කරයි; එක තොටක් පමණක් විවෘත කරන ජාල සඳහා. අනෙක් ඒවා සම්බන්ධ වන පරිගණකයේ මෙය සක්‍රිය කරන්න. තරමක් මන්දගාමී වේ. නැවත ආරම්භ කළ යුතුය",
   "Use 80, 443 or a number from 1024 to 65535": "80, 443 හෝ 1024 සිට 65535 දක්වා අංකයක් භාවිත කරන්න",
   "Port {port} can’t be used here. Use another one": "{port} තොට මෙහි භාවිත කළ නොහැක. වෙනත් එකක් භාවිත කරන්න",
+  "Computer key": "පරිගණක යතුර",
+  "Relay computer ID": "රිලේ සේවාදායකයේ පරිගණක හැඳුනුම"
 });
