@@ -6,6 +6,17 @@ name: Release Windows (unsigned)
 # installer without tdfast.dll for x64 and arm64 (windows-helper/tdfast.cmd skips it quietly).
 
 on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      ref:
+        type: string
+        required: true
+      edition:
+        type: string
+        default: normal
   workflow_dispatch:
     inputs:
       tag:

@@ -13,7 +13,8 @@ const fs = require('fs');
 const path = require('path');
 const { digestOf } = require('./selfupdate.js');
 
-const REPO = 'InukaAsith/TwinDesk';
+const MAC = process.platform === 'darwin';
+const REPO = MAC ? 'InukaAsith/TwinDesk' : 'thientrile/TwinDesk';
 const NAME = (version) => `TwinDesk-${version}-full.apk`;
 const inflight = new Map(); // one download per file at a time
 let partSeq = 0;
@@ -113,7 +114,7 @@ function appContext(appDir) {
   try {
     const { app } = require('electron');
     version = app.getVersion();
-    cacheDir = path.join(app.getPath('userData'), 'android');
+    cacheDir = path.join(app.getPath('userData'), MAC ? 'android' : 'liguni-link-android');
   } catch {}
   if (!/^\d+\.\d+\.\d+/.test(version || '')) {
     try { version = require(path.join(appDir, 'package.json')).version; } catch {}

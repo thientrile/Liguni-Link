@@ -37,7 +37,8 @@ function fakeFetch({ digest = `sha256:${sha}`, release = true, data = body } = {
   const got = await fullApk({ ...none, fetch: f1.fetch });
   assert.strictEqual(got, path.join(cacheDir, 'TwinDesk-3.3.3-full.apk'));
   assert.ok(fs.readFileSync(got).equals(body));
-  assert.ok(f1.calls[0].endsWith('/releases/tags/v3.3.3'));
+  const repo = process.platform === 'darwin' ? 'InukaAsith/TwinDesk' : 'thientrile/TwinDesk';
+  assert.strictEqual(f1.calls[0], `https://api.github.com/repos/${repo}/releases/tags/v3.3.3`);
 
   const f2 = fakeFetch();
   assert.strictEqual(await fullApk({ ...none, fetch: f2.fetch }), got, 'kept');

@@ -13,8 +13,7 @@
 
 const I18n = require('./i18n.js');
 const REPO = 'InukaAsith/TwinDesk';
-const API = `https://api.github.com/repos/${REPO}/releases/latest`;
-const RELEASES = `https://github.com/${REPO}/releases`;
+const FORK = 'thientrile/TwinDesk';
 const FIRST_DELAY = 15 * 1000;
 const EVERY = 6 * 60 * 60 * 1000;
 const CHECK_MS = 15000;
@@ -101,6 +100,8 @@ class Updates {
   constructor(opts) {
     this.current = opts.current;
     this.platform = opts.platform;
+    this.repo = this.platform === 'win' || this.platform === 'linux' ? FORK : REPO;
+    this.releases = `https://github.com/${this.repo}/releases`;
     this.arch = opts.arch || process.arch;
     this.prefer = opts.prefer || '';
     // The Full KVM build is the one that carries shared/fullkvm (shared/edition.js), even with its module off.
@@ -130,7 +131,7 @@ class Updates {
       available: false,
       error: '',
       checkedAt: 0,
-      releaseUrl: RELEASES,
+      releaseUrl: this.releases,
       releaseNotes: '',
       publishedAt: '',
       download: null,
@@ -198,7 +199,7 @@ class Updates {
     if (this.store || this.status.checking) return;
     this._set({ checking: true, error: '', promptUpdate: false });
     try {
-      const url = `${API}?_=${Date.now()}`;
+      const url = `https://api.github.com/repos/${this.repo}/releases/latest?_=${Date.now()}`;
       const res = await this.fetch(url, {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': `TwinDesk/${this.current}` },
         cache: 'no-store',
@@ -207,7 +208,7 @@ class Updates {
       if (res.status === 404) {
         return this._set({
           checking: false, latest: null, name: '', available: false, download: null,
-          releaseUrl: RELEASES, releaseNotes: '', publishedAt: '', noReleases: true,
+          releaseUrl: this.releases, releaseNotes: '', publishedAt: '', noReleases: true,
           checkedAt: Date.now(), skipped: false, promptUpdate: false,
         });
       }
@@ -228,7 +229,7 @@ class Updates {
         name: String(r.name || `TwinDesk ${latest}`),
         available,
         download,
-        releaseUrl: r.html_url || RELEASES,
+        releaseUrl: r.html_url || this.releases,
         releaseNotes: String(r.body || ''),
         publishedAt: r.published_at || '',
         noReleases: false,

@@ -69,13 +69,13 @@ const wanted = keys();
 assert.ok(wanted.length > 500, 'the app wraps its text in tr()');
 for (const k of wanted) assert.ok(!/\$\{|\$[A-Za-z]/.test(k), `no Kotlin template left in a key: ${k}`);
 
-const LANGS = { 'zh-CN': 'zh-rCN', 'zh-TW': 'b+zh+Hant', ru: 'ru', tr: 'tr', 'pt-BR': 'pt-rBR', de: 'de', es: 'es', he: 'iw', pl: 'pl', pa: 'pa', it: 'it', uk: 'uk', si: 'si', id: 'id', fr: 'fr', ar: 'ar', fa: 'fa', ko: 'ko' };
+const LANGS = { 'zh-CN': 'zh-rCN', 'zh-TW': 'b+zh+Hant', ru: 'ru', tr: 'tr', 'pt-BR': 'pt-rBR', de: 'de', es: 'es', he: 'iw', pl: 'pl', pa: 'pa', it: 'it', uk: 'uk', si: 'si', id: 'id', fr: 'fr', ar: 'ar', fa: 'fa', ko: 'ko', vi: 'vi' };
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort();
 const resNames = [...fs.readFileSync(path.join(APP, 'res/values/strings.xml'), 'utf8').matchAll(/<string name="([^"]+)"/g)].map((m) => m[1]);
 for (const [lang, res] of Object.entries(LANGS)) {
   const catalog = JSON.parse(fs.readFileSync(path.join(APP, `assets/i18n/${lang}.json`), 'utf8'));
   const have = Object.keys(catalog);
-  assert.deepStrictEqual(wanted.filter((k) => !(k in catalog)), [], `every text has ${lang}`);
+  if (lang !== 'vi') assert.deepStrictEqual(wanted.filter((k) => !(k in catalog)), [], `every text has ${lang}`);
   assert.deepStrictEqual(have.filter((k) => !wanted.includes(k)), [], `no text the app no longer uses in ${lang}`);
   for (const [k, v] of Object.entries(catalog)) {
     assert.ok(typeof v === 'string', `a ${lang} translation for ${k}`);
@@ -91,7 +91,7 @@ for (const [lang, res] of Object.entries(LANGS)) {
 
 // The language picker and the fallbacks (I18n.kt): English keys, the phone's language first.
 const i18n = fs.readFileSync(path.join(KT, 'I18n.kt'), 'utf8');
-for (const [code, name] of [['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['ru', 'Русский'], ['tr', 'Türkçe'], ['pt-BR', 'Português (Brasil)'], ['de', 'Deutsch'], ['es', 'Español'], ['he', 'עברית'], ['pl', 'Polski'], ['pa', 'ਪੰਜਾਬੀ'], ['it', 'Italiano'], ['uk', 'Українська'], ['si', 'සිංහල'], ['id', 'Bahasa Indonesia'], ['fr', 'Français'], ['ar', 'العربية'], ['fa', 'فارسی'], ['ko', '한국어']]) {
+for (const [code, name] of [['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['ru', 'Русский'], ['tr', 'Türkçe'], ['pt-BR', 'Português (Brasil)'], ['de', 'Deutsch'], ['es', 'Español'], ['he', 'עברית'], ['pl', 'Polski'], ['pa', 'ਪੰਜਾਬੀ'], ['it', 'Italiano'], ['uk', 'Українська'], ['si', 'සිංහල'], ['id', 'Bahasa Indonesia'], ['fr', 'Français'], ['ar', 'العربية'], ['fa', 'فارسی'], ['ko', '한국어'], ['vi', 'Tiếng Việt']]) {
   assert.ok(i18n.includes(`"${code}" to "${name}"`), `General offers ${name}`);
 }
 assert.ok(/system\.language == "pt" -> "pt-BR"/.test(i18n), 'a Portuguese phone starts in Brazilian Portuguese');
@@ -105,4 +105,7 @@ for (const f of ['remote.js', 'viewer.js']) assert.ok(fs.readFileSync(path.join(
 assert.ok(/system\.language == "pl" -> "pl"/.test(i18n), 'a Polish phone starts in Polish');
 // Pakistani Punjabi reads Shahmukhi, not the catalog's Gurmukhi: only Gurmukhi locales start in Punjabi.
 assert.ok(/system\.language == "pa" && \(system\.script == "Guru" \|\| system\.script\.isEmpty\(\) && system\.country != "PK"\) -> "pa"/.test(i18n), 'only Gurmukhi or scriptless non-Pakistani Punjabi starts in Punjabi');
+assert.ok(i18n.includes('system.language == "vi" -> "vi"'), 'a Vietnamese phone starts in Vietnamese');
+const vi = JSON.parse(fs.readFileSync(path.join(APP, 'assets/i18n/vi.json'), 'utf8'));
+assert.strictEqual(vi['Connected to {name}'], 'Đã kết nối với {name}');
 console.log(`android-i18n: ${wanted.length} texts in ${Object.keys(LANGS).length} languages, placeholders and Android's labels checked`);

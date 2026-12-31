@@ -226,7 +226,7 @@ class Updates(private val core: Core) {
         internal val http by lazy { OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build() }
         // A slow download may take as long as it needs; 30 seconds without a byte ends it (#906).
         internal val downloadHttp by lazy { http.newBuilder().callTimeout(0, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build() }
-        private const val REPO = "InukaAsith/TwinDesk"
+        private const val REPO = "thientrile/TwinDesk"
         private const val API = "https://api.github.com/repos/$REPO/releases/latest"
         const val RELEASES = "https://github.com/$REPO/releases"
         private const val FIRST_DELAY = 15_000L

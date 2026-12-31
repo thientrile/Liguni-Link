@@ -1,0 +1,80 @@
+name: Release Liguni Link
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-liguni-link
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.repository == 'thientrile/TwinDesk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare the draft
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::error::Set ANDROID_KEYSTORE before releasing Liguni Link"
+            exit 1
+          fi
+
+          version=$(jq -er '.version' windows/package.json)
+          android=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts)
+          tv=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android-tv/app/build.gradle.kts)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+            [ "$version" != "$(jq -er '.version' linux/package.json)" ] ||
+            [ "$version" != "$android" ] || [ "$version" != "$tv" ]; then
+            echo "::error::Windows, Linux, Android and Android TV need the same stable version"
+            exit 1
+          fi
+
+          tag="v$version"
+          if release=$(gh release view "$tag" --json isDraft,targetCommitish); then
+            if ! jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release" >/dev/null; then
+              echo "::error::$tag already exists for a different commit or is published"
+              exit 1
+            fi
+          else
+            refs=$(git ls-remote --tags origin "refs/tags/$tag")
+            if [ -n "$refs" ]; then
+              echo "::error::Git tag $tag already exists"
+              exit 1
+            fi
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Liguni Link $tag" --notes ""
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: draft
+    uses: ./.github/workflows/release-windows.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}
+      ref: ${{ github.sha }}
+
+  linux:
+    needs: draft
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}
+      ref: ${{ github.sha }}
+
+  android:
+    needs: draft
+    uses: ./.github/workflows/build-android.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}
+      ref: ${{ github.sha }}
+    secrets:
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}

@@ -110,8 +110,8 @@ const u = new Updates({
   },
   onChange: () => { changed++; },
   onShowModal: () => { modalCalled++; },
-  fetch: async () => ({
-    ok: true,
+  fetch: async (url) => ({
+    ok: url.startsWith('https://api.github.com/repos/thientrile/TwinDesk/releases/latest?'),
     status: 200,
     json: async () => ({
       tag_name: 'v2.4.0',
