@@ -177,6 +177,6 @@ jobs:
             gh release upload "$TAG" release-assets/* --clobber
             gh release edit "$TAG" --draft=false --prerelease
           else
-            gh release create "$TAG" release-assets/* --prerelease --verify-tag \
+            gh release create "$TAG" release-assets/* --prerelease --verify-tag --target "$GITHUB_SHA" \
               --title "Liguni Link Pro v$version" --notes ""
           fi
