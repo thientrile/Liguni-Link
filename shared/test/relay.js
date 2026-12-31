@@ -84,11 +84,12 @@ function client(id, key, send) {
     const stub = tls.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) },
       (s) => s.on('data', (d) => s.write(`echo:${d}`)));
     const host = new R.RelayHost({ server: { https: stub }, addr: `127.0.0.1:${PORT}`, key: HOST_KEY, id });
+    R.use(() => ({ addr: '127.0.0.1', id, joinKey: host.joinKey }));
+    assert.strictEqual(JSON.stringify({ relay: R.welcome() }), '{}');
     const ready = new Promise((r) => host.on('state', (v) => v.state === 'ready' && r()));
     host.start();
     await ready;
 
-    R.use(() => ({ addr: '127.0.0.1', id, joinKey: host.joinKey }));
     assert.deepStrictEqual(R.welcome(), { addr: '127.0.0.1', id, joinKey: JOIN_KEY });
     assert.strictEqual(await client(id, JOIN_KEY, 'hello'), 'ok\necho:hello');
     assert.strictEqual(await client(id, 'wrong', 'x'), 'key\n');
@@ -122,6 +123,8 @@ function client(id, key, send) {
     host2.start();
     assert.strictEqual(await phone, 'ok\necho:again');
     host2.stop();
+    R.use(null);
+    assert.strictEqual(JSON.stringify({ relay: R.welcome() }), '{"relay":null}');
 
     stub.close();
     console.log('relay: ok');

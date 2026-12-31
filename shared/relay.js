@@ -191,7 +191,10 @@ let current = () => null;
 function use(fn) { current = typeof fn === 'function' ? fn : () => null; }
 function welcome() {
   const r = current();
-  return r && r.addr && r.id ? { addr: r.addr, joinKey: r.joinKey, id: r.id } : undefined;
+  if (!r) return null;
+  // Omit the field while registering so Android keeps its saved relay.
+  if (!r.joinKey) return undefined;
+  return { addr: r.addr, joinKey: r.joinKey, id: r.id };
 }
 
 // settings.net.relay as kept: {addr, key} (addr '' = none).
@@ -216,7 +219,7 @@ function apply({ server, fp, relay, onState = () => {} }) {
     host.on('state', onState);
     host.start();
   }
-  use(() => (host?.joinKey ? { addr: r.addr, joinKey: host.joinKey, id: host.id } : null));
+  use(() => (host ? { addr: r.addr, joinKey: host.joinKey, id: host.id } : null));
 }
 const view = () => (host ? { ...host.view, id: host.id, addr: host.to ? `${host.to.host}:${host.to.port}` : '' } : { state: 'off', error: '', addr: '' });
 
