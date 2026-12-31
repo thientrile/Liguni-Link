@@ -180,9 +180,9 @@ Open [Liguni Link Releases](https://github.com/thientrile/Liguni-Link/releases) 
 
 | Device | File to choose |
 | --- | --- |
-| Windows 10 or 11 | `TwinDesk-FullKVM-Setup-*.exe` for x64 or ARM64 |
-| Linux | `TwinDesk-FullKVM-*.deb` or `TwinDesk-FullKVM-*.AppImage` for your architecture. Arch can use the `twindesk-fullkvm-bin` package |
-| Android phone or tablet | `TwinDesk-*-full.apk` |
+| Windows 10 or 11 | `Liguni-Link-FullKVM-Setup-*.exe` for x64 or ARM64 |
+| Linux | `Liguni-Link-FullKVM-*.deb` or `Liguni-Link-FullKVM-*.AppImage` for your architecture. Arch can use the `twindesk-fullkvm-bin` package |
+| Android phone or tablet | `Liguni-Link-*-full.apk` |
 
 Liguni Link Pro adds control at the login screen, lock screen and administrative prompts.
 See the [installation guide](docs/guide/getting-started.md) for switching from TwinDesk.

@@ -66,6 +66,11 @@ jobs:
           PRODUCT=TwinDesk
           if [ "$PKG" = twindesk-fullkvm-bin ]; then PRODUCT=TwinDesk-FullKVM; fi
           DEB="$PRODUCT-$VER-amd64.deb"
+          if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+            branded="${DEB/TwinDesk-/Liguni-Link-}"
+            assets=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            if grep -Fxq "$branded" <<< "$assets"; then DEB="$branded"; fi
+          fi
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$DEB"
           SUM=$(sha256sum "$DEB" | cut -d' ' -f1)
           sed -i -e "s/^pkgname=.*/pkgname=$PKG/" -e "s/^pkgver=.*/pkgver=$VER/" \
@@ -118,4 +123,13 @@ jobs:
         working-directory: linux/aur
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$PKG"-*.pkg.tar.zst --clobber
+        shell: bash
+        run: |
+          for file in "$PKG"-*.pkg.tar.zst; do
+            if [ "$GITHUB_REPOSITORY" = thientrile/Liguni-Link ]; then
+              branded="${file/twindesk-/liguni-link-}"
+              mv -- "$file" "$branded"
+              file="$branded"
+            fi
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$file" --clobber
+          done

@@ -55,6 +55,11 @@ assert.strictEqual(pickE(editions, 'win', 'x64', '', true), 'TwinDesk-FullKVM-Se
 assert.strictEqual(pickE(editions, 'win', 'arm64', '', true), 'TwinDesk-FullKVM-Setup-3.2.0-arm64.exe');
 assert.strictEqual(pickE(editions, 'linux', 'x64', '', true), 'TwinDesk-FullKVM-3.2.0-x86_64.AppImage');
 assert.strictEqual(pickE(editions, 'linux', 'x64', 'deb', true), 'TwinDesk-FullKVM-3.2.0-amd64.deb');
+const branded = editions.map((a) => ({ ...a, name: a.name.replace('TwinDesk-', 'Liguni-Link-') }));
+assert.strictEqual(pickE(branded, 'win', 'arm64', '', true), 'Liguni-Link-FullKVM-Setup-3.2.0-arm64.exe');
+assert.strictEqual(pickE(branded, 'win', 'x64', 'portable'), 'Liguni-Link-Portable-3.2.0.exe');
+assert.strictEqual(pickE(branded, 'linux', 'x64', 'deb', true), 'Liguni-Link-FullKVM-3.2.0-amd64.deb');
+assert.strictEqual(pickE(branded, 'linux', 'x64', '', true), 'Liguni-Link-FullKVM-3.2.0-x86_64.AppImage');
 // A Full KVM build never takes the normal edition's file (a release without Full KVM: no update offered).
 assert.strictEqual(pickE(both, 'win', 'x64', '', true), null);
 assert.strictEqual(pickE(editions, 'mac', 'arm64'), 'TwinDesk-3.2.0-arm64.dmg');

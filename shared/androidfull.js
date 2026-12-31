@@ -66,7 +66,9 @@ async function downloadApk({ cacheDir, version, fetch = globalThis.fetch, onProg
     if (rel.status === 404) continue;
     if (!rel.ok) throw new Error(`GitHub didn’t answer (${rel.status})`);
     released = true;
-    asset = ((await rel.json()).assets || []).find((a) => a && a.name === name);
+    const assets = (await rel.json()).assets || [];
+    asset = assets.find((a) => a && a.name === `Liguni-Link-${version}-full.apk`)
+      || assets.find((a) => a && a.name === name);
     if (asset) break;
   }
   if (!released) throw new Error(`TwinDesk ${version} isn’t released on GitHub yet`);

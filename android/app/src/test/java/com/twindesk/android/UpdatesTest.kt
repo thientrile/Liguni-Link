@@ -20,14 +20,19 @@ class UpdatesTest {
         fun assets(vararg names: String) = org.json.JSONArray(names.map {
             org.json.JSONObject().put("name", it).put("browser_download_url", "https://example.invalid/$it")
         })
-        val tv = "TwinDesk-TV-3.6.3.apk"
-        val standard = "TwinDesk-3.6.3.apk"
-        val full = "TwinDesk-3.6.3-full.apk"
-        for (order in listOf(arrayOf(tv, standard, full), arrayOf(full, tv, standard), arrayOf(standard, full, tv))) {
+        val tv = "Liguni-Link-TV-3.6.3.apk"
+        val standard = "Liguni-Link-3.6.3.apk"
+        val full = "Liguni-Link-3.6.3-full.apk"
+        val legacyStandard = "TwinDesk-3.6.3.apk"
+        val legacyFull = "TwinDesk-3.6.3-full.apk"
+        val both = arrayOf(tv, legacyStandard, legacyFull, standard, full)
+        for (order in listOf(both, both.reversedArray())) {
             assertEquals(standard, Updates.pickApk(assets(*order), false)?.name)
             assertEquals(full, Updates.pickApk(assets(*order), true)?.name)
         }
-        assertEquals(null, Updates.pickApk(assets(tv), false))
+        assertEquals(legacyStandard, Updates.pickApk(assets(tv, legacyStandard), false)?.name)
+        assertEquals(legacyFull, Updates.pickApk(assets(tv, legacyFull), true)?.name)
+        assertEquals(null, Updates.pickApk(assets(tv, "TwinDesk-TV-3.6.3.apk"), false))
     }
 
     @Test

@@ -20,14 +20,16 @@ draft. To retry that draft, rerun the workflow from the same commit.
 
 ## Switch devices
 
-- **Windows** — close the old app and run the matching `TwinDesk-FullKVM-Setup`
+- **Windows** — close the old app and run the matching `Liguni-Link-FullKVM-Setup`
   EXE. The installer is unsigned.
-- **Linux** — install the matching `TwinDesk-FullKVM` DEB or replace the AppImage.
+- **Linux** — install the matching `Liguni-Link-FullKVM` DEB or replace the AppImage.
   If you installed via an upstream package repository, it can still offer
   upstream updates.
-- **Android** — install the `TwinDesk-*-full.apk`. Android requires a compatible
+- **Android** — install the `Liguni-Link-*-full.apk`. Android requires a compatible
   signing certificate and version code to update in place. If the key changed,
   back up what you can before removing the old app, then install and pair again.
 
-Asset filenames retain `TwinDesk-*` because the updater uses them to select
-downloads. See the [installation guide](guide/getting-started.md).
+Release downloads use Liguni Link filenames. The workflow also uploads the
+same signed phone APK under its previous TwinDesk filename so older Android
+versions on the Liguni Link update channel can update in place. See the
+[installation guide](guide/getting-started.md).
