@@ -59,7 +59,7 @@ function begin(o, getWin) {
       if (!installed[id]) continue;
       grants[id] = Object.fromEntries(Object.entries(obj(caps)).filter(([, a]) => a && (['always', 'no'].includes(a.how) || (a.how === 'hour' && Number.isSafeInteger(a.until)))).map(([cap, a]) => [cap, { how: a.how, until: a.how === 'hour' ? a.until : 0 }]));
     }
-    return { installed, access, grants, settings: obj(v.settings), secrets: obj(v.secrets), manual: v.manual === true, serial: Number.isSafeInteger(v.serial) ? v.serial : 0, storeSerials: obj(v.storeSerials) };
+    return { installed, access, grants, settings: obj(v.settings), secrets: obj(v.secrets), manual: v.manual === true, serial: Number.isSafeInteger(v.serial) ? v.serial : 0 };
   })();
   const save = () => {
     const tmp = file + '.tmp';
@@ -215,12 +215,18 @@ function begin(o, getWin) {
     asking ||= (async () => {
       const Store = require('./plugin-store.js');
       try {
-        const knownSerial = cfg.storeSerials[Store.KEY];
-        const minSerial = !dev.base && Number.isSafeInteger(knownSerial) ? knownSerial : 0;
+        const serialFile = path.join(root, 'plugin-catalog.json');
+        let serials = {};
+        if (!dev.base) {
+          try { serials = obj(JSON.parse(fs.readFileSync(serialFile, 'utf8'))); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+        }
+        const knownSerial = serials[Store.KEY];
+        const minSerial = Number.isSafeInteger(knownSerial) ? knownSerial : 0;
         const index = await Store.fetchIndex({ fetch: (u, x) => net.fetch(u, x), minSerial, ...dev });
         if (!dev.base && index.serial !== knownSerial) {
-          cfg.storeSerials[Store.KEY] = index.serial;
-          save();
+          serials[Store.KEY] = index.serial;
+          fs.writeFileSync(serialFile + '.tmp', JSON.stringify(serials) + '\n', { mode: 0o600 });
+          fs.renameSync(serialFile + '.tmp', serialFile);
         }
         list = Store.pick(index, o.system, process.arch, app.getVersion());
         listError = '';
