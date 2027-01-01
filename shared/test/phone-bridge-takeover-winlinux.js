@@ -32,7 +32,7 @@ async function run(dir) {
   const settings = { phone: { input: 'adb', inputPicked: true, mirror: 'adb', soundVia: 'adb', wallpaper: false }, audio: {}, kvm: {} };
   const bridge = new PhoneBridge({ server, phone, getSettings: () => settings, clipboard: null });
   let closed = 0;
-  bridge.views = new Proxy({ closeAll() { closed++; }, list: () => [] }, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  bridge.views = new Proxy({ closeAll() { closed++; }, list: () => [], appAudio: null }, { get: (t, k) => (k in t ? t[k] : () => {}) });
   let stopped = 0;
   const a = ph('a');
   server.current = a;

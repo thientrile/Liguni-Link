@@ -30,7 +30,7 @@ async function run(dir, mesh = false) {
   phone._reset = () => { phone.adb = null; phone.info = null; };
   const settings = { phone: { input: 'adb', inputPicked: true, mirror: 'adb', soundVia: 'adb', wallpaper: false }, audio: {}, kvm: {} };
   const bridge = new PhoneBridge({ server, phone, getSettings: () => settings, clipboard: null, adb: null });
-  bridge.views = new Proxy({ closeAll() {}, list: () => [] }, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  bridge.views = new Proxy({ closeAll() {}, list: () => [], appAudio: null }, { get: (t, k) => (k in t ? t[k] : () => {}) });
   bridge.clipWatch = true; // not the clipboard watcher's test: keep the real one out
   const pushes = [];
   let kicked = 0;

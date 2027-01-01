@@ -322,13 +322,14 @@
 
   // ---- sound ----
 
+  const audioOutput = window.mirrorAudioOutput({ api, kind: q.get('profile') ? '' : kind, i18n: playerI18n, focus: () => imeFocus() });
   let player = null;
   let actx = null;
   async function startAudio() {
     actx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
     await actx.audioWorklet.addModule('pcm-worklet.js');
     player = new AudioWorkletNode(actx, 'pcm-player', { outputChannelCount: [2] });
-    player.connect(actx.destination);
+    await audioOutput.connect(player, actx);
     await micSink();
     if (actx.state === 'suspended') await actx.resume(); // never left waiting for a click
   }

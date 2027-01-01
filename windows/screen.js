@@ -7,7 +7,7 @@
 // its sharing and closing it stops it again (`screen.ctl`); the Receive tab switches Extend/Mirror.
 // Monitor 2 never opens by itself (no "Open automatically"): only the Receive tab, the
 // tray or a Mac-app window open it, and nothing is sent before that.
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, screen: displays } = require('electron');
 const path = require('path');
 const Place = require('../shared/screen-place.js');
 const P = require('../shared/protocol.js');
@@ -391,6 +391,7 @@ class Screen {
       },
     });
     this.win = win;
+    require('../shared/keep-on-screen.js')(win, displays);
     this.ready = false;
     win.streamSize = { width: this.state.width || 1920, height: this.state.height || 1080 };
     if (this.apps) this.apps.attach(win); // Mac app windows open from this renderer
