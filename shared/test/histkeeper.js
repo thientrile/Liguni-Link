@@ -8,6 +8,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { HistoryKeeper } = require('../histkeeper.js');
+const { withMeshPhoneActions } = require('../notifacts.js');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'histkeeper-'));
 const secret = crypto.randomBytes(32);
@@ -26,6 +27,8 @@ clip._remember('in', 'before');
 k.act({ do: 'set', save: true, days: 7 });
 clip._remember('out', 'secret text');
 notifs._show({ id: 'n1', app: 'chat', title: 'Hello' });
+notifs._show({ id: 'phone1\nmail', key: 'mail', from: 'phone1', app: 'mail', title: 'Saved' });
+notifs._show({ id: 'phone2\nchat\nthread', app: 'chat', title: 'Saved before event keys' });
 assert.ok(!fs.readFileSync(path.join(dir, 'clipboard.hist'), 'utf8').includes('secret'));
 assert.strictEqual(unwraps, 0);
 
@@ -37,10 +40,26 @@ assert.strictEqual(unwraps, 0, 'no keychain at start');
 k.act({ do: 'unlock', what: 'clip' });
 assert.deepStrictEqual(clip.history.map((h) => h.text).sort(), ['before', 'secret text']);
 k.act({ do: 'unlock', what: 'notifs' });
-assert.deepStrictEqual(notifs.history.map((h) => h.id), ['n1']);
+const saved = new Map(notifs.history.map((h) => [h.id, h]));
+assert.strictEqual(saved.get('n1').key, undefined);
+assert.strictEqual(saved.get('phone1\nmail').key, 'mail');
+assert.strictEqual(saved.get('phone1\nmail').from, undefined);
+assert.strictEqual(saved.get('phone2\nchat\nthread').key, undefined, 'single-device history does not split IDs');
 assert.strictEqual(unwraps, 2);
+
+class MeshNotifs {}
+withMeshPhoneActions(MeshNotifs);
+const mesh = new MeshNotifs();
+k = new HistoryKeeper({ dir, notifs: mesh, wrap });
+k.act({ do: 'unlock', what: 'notifs' });
+const legacy = mesh.history.find((h) => h.id === 'phone2\nchat\nthread');
+assert.strictEqual(legacy.key, 'chat\nthread');
+assert.strictEqual(legacy.from, undefined);
+assert.strictEqual(mesh.history.find((h) => h.id === 'phone1\nmail').key, 'mail');
+
 notifs._show({ id: 'n2', title: 'Again' });
-assert.deepStrictEqual(notifs.history.map((h) => h.id), ['n2', 'n1']);
+assert.strictEqual(notifs.history[0].id, 'n2');
+assert.strictEqual(notifs.history.length, 4);
 
 // Clear clears what's kept.
 clip.clearHistory();

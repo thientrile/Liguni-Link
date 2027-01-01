@@ -133,6 +133,7 @@ class Notifs extends EventEmitter {
     const title = str(m.title, 200) || appName || peer;
     const item = {
       id: str(m.id, 200) || String(Date.now()), // the phone's key, whole: notif.act and notif.dismiss name it
+      from: this.link.current?.deviceId,
       app: str(m.app, 200),
       appName,
       title,

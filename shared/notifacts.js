@@ -61,6 +61,12 @@ function withMeshPhoneActions(Cls) {
   withPhoneActions(Cls);
   const goneHere = Cls.prototype.gone;
   Object.assign(Cls.prototype, {
+    restoreHistoryItem(item) {
+      if (item.key || typeof item.id !== 'string') return item;
+      const separator = item.id.indexOf('\n');
+      if (separator < 0) return item;
+      return { ...item, key: item.id.slice(separator + 1) };
+    },
     // Gone on the device it came from (notif.gone {id}, from): only that device's copy leaves.
     // Without `from` (a dismiss here) the id is this list's own, as in withPhoneActions.
     gone(id, from) {

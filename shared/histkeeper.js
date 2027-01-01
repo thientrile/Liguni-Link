@@ -18,7 +18,7 @@ const path = require('path');
 const { HistKeep, merge, safeWrap, DAYS } = require('./histkeep.js');
 
 const pickClip = (h) => (h && !h.image && typeof h.text === 'string' ? { dir: h.dir, at: h.at, text: h.text.slice(0, 20000), size: h.size, ...(h.pinned ? { pinned: true } : {}) } : null);
-const pickNotif = (n) => (n && n.at ? { id: n.id, app: n.app, appName: n.appName, title: n.title, subtitle: n.subtitle, body: n.body, at: n.at } : null);
+const pickNotif = (n) => (n && n.at ? { id: n.id, key: n.key, app: n.app, appName: n.appName, title: n.title, subtitle: n.subtitle, body: n.body, at: n.at } : null);
 
 class HistoryKeeper {
   constructor({ dir, clip, notifs, changed = () => {}, wrap = null }) {
@@ -90,7 +90,10 @@ class HistoryKeeper {
     const p = this.parts[what];
     if (!p || !this.cfg.save || p.open) return;
     try {
-      const kept = p.keep.unlock();
+      let kept = p.keep.unlock();
+      if (what === 'notifs' && typeof p.obj.restoreHistoryItem === 'function') {
+        kept = kept.map((item) => p.obj.restoreHistoryItem(item));
+      }
       p.open = true;
       this.error = '';
       const cur = p.obj.history || [];

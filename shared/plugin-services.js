@@ -717,7 +717,18 @@ function phone(S) {
       return { id, ...S.net().info(id), battery: Number.isFinite(b) ? b : null, charging: !!(i.charging || s.charging) };
     }),
     notifications: {
-      list: (dev) => { const id = notifs(dev); return (S.d.notifs.history || []).filter((x) => mine(x, id)).map((x) => ({ id: x.id, app: x.app, appName: x.appName, title: x.title, text: x.body, at: x.at, reply: !!x.reply, picture: !!x.pic, actions: (x.actions || []).map((a, i) => ({ i, label: typeof a === 'string' ? a : str(a && (a.title || a.label || a.t), 100) })) })); },
+      list: (dev) => { const id = notifs(dev); return (S.d.notifs.history || []).filter((x) => mine(x, id)).map((x) => ({ id: x.id, key: x.key || x.id, app: x.app, appName: x.appName, title: x.title, text: x.body, at: x.at, reply: !!x.reply, picture: !!x.pic, actions: (x.actions || []).map((a, i) => ({ i, label: typeof a === 'string' ? a : str(a && (a.title || a.label || a.t), 100) })) })); },
+      open: (nid, dev) => {
+        if (typeof nid !== 'string' || !nid.trim()) refuse('A notification ID is required');
+        const id = notifs(dev);
+        const notice = (S.d.notifs.history || []).find((n) => n.from === id && (n.id === nid || n.key === nid));
+        if (!notice) refuse('That notification is gone');
+        if (S.net().info(id).os !== 'android') refuse('Opening a notification app needs Android');
+        const { views } = S.unit(id);
+        if (!notice.app || !views || !views.openNotified) refuse('That app cannot open on this computer');
+        views.openNotified(notice.app, notice.appName);
+        return true;
+      },
       // The picture it came with (a photo in a chat, a video's), a data URL or ''. Only when asked: they are large.
       picture: (nid, dev) => { const id = notifs(dev), x = (S.d.notifs.history || []).find((y) => y.id === nid && mine(y, id)); return (x && x.pic) || ''; },
       reply: (nid, text, dev) => { item(notifs(dev), nid); return S.call('notifReply', { id: String(nid), text: str(text, 2000) }); },
@@ -1072,6 +1083,42 @@ function flick(S, h) {
 
 const CAPS = {
   actions, events, phone, control, shortcuts,
+  calendar: (S) => ({
+    events: async (from, to, dev) => {
+      const id = S.phone(dev), type = T.CALENDAR_EVENTS;
+      if (S.net().info(id).os !== 'android') refuse('Phone calendar needs Android');
+      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from ||
+          to - from > 50 * 86400000 || to > 253402300799999) refuse('Invalid calendar date range');
+      const out = new Map();
+      const wall = (t) => t - new Date(t).getTimezoneOffset() * 60000;
+      async function read(from, to) {
+        const ref = crypto.randomUUID();
+        const reply = await S.ask(id, { t: type, ref, from, to, wallFrom: wall(from), wallTo: wall(to) }, type, (m) => m.ref === ref);
+        if (reply.error === 'off') refuse('Allow calendar sharing for this computer in Liguni Link on your phone');
+        if (reply.error === 'permission') refuse('Allow the Calendar permission on your phone');
+        if (reply.error === 'away') refuse('Your phone isn’t near this computer');
+        if (reply.error === 'bluetooth') refuse('Connect the phone over Wi-Fi or USB to read its calendar');
+        if (reply.error === 'range') refuse('Android calendar is available within one year of today');
+        if (reply.error === 'many') {
+          if (to - from <= 86400000) refuse('Too many calendar events in one day');
+          const middle = Math.floor((from + to) / 2);
+          await read(from, middle);
+          await read(middle, to);
+          return;
+        }
+        if (reply.error || !Array.isArray(reply.events)) refuse('The phone couldn’t read its calendar');
+        for (const e of reply.events.slice(0, 160)) {
+          if (!e || !Number.isSafeInteger(e.start) || !Number.isSafeInteger(e.end) ||
+              e.start < 0 || e.end < e.start || e.end > 253402300799999) continue;
+          const item = { title: str(e.title, 160), place: str(e.place, 80), start: e.start, end: e.end, day: e.day === true };
+          const key = typeof e.id === 'string' && /^\d{1,20}$/.test(e.id) ? `${e.id}:${e.start}` : JSON.stringify(item);
+          out.set(key, item);
+        }
+      }
+      await read(from, to);
+      return [...out.values()];
+    },
+  }),
   confirm: (S, h) => (o) => S.windows().confirm(h.id, h.m.name, o),
   window: (S, h) => ({
     open: (o) => S.windows().open(h.id, o, h.safe),
