@@ -59,7 +59,7 @@ function begin(o, getWin) {
       if (!installed[id]) continue;
       grants[id] = Object.fromEntries(Object.entries(obj(caps)).filter(([, a]) => a && (['always', 'no'].includes(a.how) || (a.how === 'hour' && Number.isSafeInteger(a.until)))).map(([cap, a]) => [cap, { how: a.how, until: a.how === 'hour' ? a.until : 0 }]));
     }
-    return { installed, access, grants, settings: obj(v.settings), secrets: obj(v.secrets), manual: v.manual === true, serial: Number.isSafeInteger(v.serial) ? v.serial : 0 };
+    return { installed, access, grants, settings: obj(v.settings), secrets: obj(v.secrets), manual: v.manual === true, serialKey: typeof v.serialKey === 'string' ? v.serialKey : '', serial: Number.isSafeInteger(v.serial) ? v.serial : 0 };
   })();
   const save = () => {
     const tmp = file + '.tmp';
@@ -215,8 +215,13 @@ function begin(o, getWin) {
     asking ||= (async () => {
       const Store = require('./plugin-store.js');
       try {
-        const index = await Store.fetchIndex({ fetch: (u, x) => net.fetch(u, x), minSerial: dev.base ? 0 : cfg.serial, ...dev });
-        if (!dev.base && index.serial !== cfg.serial) { cfg.serial = index.serial; save(); }
+        const sameStore = !dev.base && cfg.serialKey === Store.KEY;
+        const index = await Store.fetchIndex({ fetch: (u, x) => net.fetch(u, x), minSerial: sameStore ? cfg.serial : 0, ...dev });
+        if (!dev.base && (!sameStore || index.serial !== cfg.serial)) {
+          cfg.serialKey = Store.KEY;
+          cfg.serial = index.serial;
+          save();
+        }
         list = Store.pick(index, o.system, process.arch, app.getVersion());
         listError = '';
         putCounts();

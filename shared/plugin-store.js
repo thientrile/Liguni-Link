@@ -1,5 +1,5 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
-// The plugin store (docs/plugins.md): github.com/InukaAsith/twindesk-plugins. Its index.json lists every plugin
+// The plugin store (docs/plugins.md): github.com/thientrile/Liguni-Link-plugin. Its index.json lists every plugin
 // accepted there, with a SHA-256 for each download, and is signed with the store's Ed25519 key (index.json.sig).
 // Nothing is installed unless the signature and the hash are right, so neither a changed file nor a redirected
 // download runs. No account, nothing sent. Required only when the Plugins window or an update check needs it.
@@ -19,10 +19,10 @@ const zlib = require('zlib');
 const inflate = require('util').promisify(zlib.inflateRaw);
 const M = require('./plugin-model.js');
 
-const BASE = 'https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/';
-const RELEASES = 'https://api.github.com/repos/InukaAsith/twindesk-plugins/releases';
+const BASE = 'https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/';
+const RELEASES = 'https://api.github.com/repos/thientrile/Liguni-Link-plugin/releases';
 // The store's public key (raw Ed25519, base64). Its private half signs the index in the store's own CI.
-const KEY = 'KfZaWujx4+kQqRJvdWPVo6jbJOq1UCfZtaI1QNyfMGk=';
+const KEY = '58dSbEXAYwAqKO0rA6GfDu8UdvrcHe/qu1gT1H2TsiE=';
 
 const MAX_INDEX = 2 * 1024 * 1024;
 const MAX_PACKAGE = 100 * 1024 * 1024;
