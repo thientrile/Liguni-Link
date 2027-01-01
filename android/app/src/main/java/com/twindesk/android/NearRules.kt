@@ -182,7 +182,7 @@ object NearGate {
     private val IN = setOf(
         "phone.in", "phone.input.ask", "phone.send", "phone.mirror.want", "cam.capture", "adb.enable",
         "call.do", "call.log", "contacts", "contacts.dump", "sms.threads", "sms.thread", "sms.part", "sms.send",
-        "notif.reply", "notif.act", "chat.pic",
+        "notif.reply", "notif.act", "chat.pic", "calendar.events",
     )
     // on: the message starts something; one that stops it always goes through.
     fun refuses(t: String, on: Boolean) = t in IN && (on || t !in setOf("phone.mirror.want", "cam.capture", "adb.enable"))

@@ -262,6 +262,8 @@ object SearchIndex {
         Entry("Wireless debugging is off", { tr("Wireless debugging is off") }, "When this phone isn’t near", "General", ""),
         Entry("Contacts backup", { tr("Contacts backup") }, "", "General", ""),
         Entry("Contacts", { tr("Contacts") }, "Contacts backup", "General", ""),
+        Entry("Calendar sharing", { tr("Calendar sharing") }, "", "General", ""),
+        Entry("Calendar", { tr("Calendar") }, "Calendar sharing", "General", ""),
         Entry("Updates", { tr("Updates") }, "", "About", ""),
         Entry("Couldn’t update", { tr("Couldn’t update") }, "Updates", "About", ""),
         Entry("Check automatically", { tr("Check automatically") }, "Updates", "About", ""),
