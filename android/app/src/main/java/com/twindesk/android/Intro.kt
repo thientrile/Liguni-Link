@@ -197,7 +197,7 @@ fun IntroScreen(core: Core, onDone: (String) -> Unit) {
                     // The icon: big in the middle, then smaller at the scene's centre, where the lines start.
                     val inP = phase(t, 0f, 630f)
                     val sh = phase(t, 630f, 520f)
-                    Image(painterResource(R.drawable.twindesk_logo), "TwinDesk", Modifier.size(104.dp).graphicsLayer {
+                    Image(painterResource(R.drawable.twindesk_logo), "Liguni Link", Modifier.size(104.dp).graphicsLayer {
                         alpha = inP
                         val s = (0.7f + 0.3f * inP) * (1f - 0.4f * sh)
                         scaleX = s; scaleY = s
@@ -207,7 +207,7 @@ fun IntroScreen(core: Core, onDone: (String) -> Unit) {
                 val tp = phase(t, 2400f, 450f)
                 Column(Modifier.padding(top = 6.dp).graphicsLayer { alpha = tp; translationY = (1f - tp) * 10.dp.toPx() }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(tr("All your devices."), color = Color(0xFFA9B2C8), fontSize = 19.sp)
-                    Text("TwinDesk", color = Color(0xFFF5F5F7), fontSize = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.9).sp, modifier = Modifier.padding(top = 2.dp, bottom = 18.dp))
+                    Text("Liguni Link", color = Color(0xFFF5F5F7), fontSize = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.9).sp, modifier = Modifier.padding(top = 2.dp, bottom = 18.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         IntroButton(tr("Get started"), true, tp > 0.5f) { end("start") }
                         IntroButton(tr("Skip"), false, tp > 0.5f) { end("skip") }

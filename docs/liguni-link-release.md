@@ -35,7 +35,7 @@ same commit to retry a failed build or an interrupted upload.
   signing certificate and version code to update in place. If the key changed,
   back up what you can before removing the old app, then install and pair again.
 
-Release downloads use Liguni Link filenames. The workflow also uploads the
-same signed phone APK under its previous TwinDesk filename so older Android
-versions on the Liguni Link update channel can update in place. See the
+Release downloads use Liguni Link filenames. Android 3.6.6 and older look for the
+previous TwinDesk filename, which releases have no more since 3.6.9: install the
+`Liguni-Link-*-full.apk` once by hand there. See the
 [installation guide](guide/getting-started.md).

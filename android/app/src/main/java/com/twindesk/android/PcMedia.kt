@@ -98,7 +98,7 @@ class PcMedia(core: Core) : Feature(core) {
             session = null
             return
         }
-        val s = session ?: MediaSession(core.ctx, "TwinDesk computer").also { ms ->
+        val s = session ?: MediaSession(core.ctx, "Liguni Link computer").also { ms ->
             ms.setCallback(object : MediaSession.Callback() {
                 override fun onPlay() = control("play")
                 override fun onPause() = control("pause")

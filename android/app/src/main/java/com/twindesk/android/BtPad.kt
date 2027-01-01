@@ -106,7 +106,7 @@ class BtPad(private val core: Core) {
                 val h = proxy as BluetoothHidDevice
                 hid = h
                 if (!on) return stop()
-                val sdp = BluetoothHidDeviceAppSdpSettings("TwinDesk Gamepad", "${core.store.deviceName} as a gamepad", "TwinDesk",
+                val sdp = BluetoothHidDeviceAppSdpSettings("Liguni Link Gamepad", "${core.store.deviceName} as a gamepad", "TwinDesk",
                     BluetoothHidDevice.SUBCLASS2_GAMEPAD, DESCRIPTOR)
                 if (!h.registerApp(sdp, null, null, io, callback)) set("unavailable", tr("In use as a Bluetooth keyboard or controller by another app"))
             }

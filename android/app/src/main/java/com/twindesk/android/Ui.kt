@@ -288,7 +288,7 @@ fun Tile(icon: ImageVector, colors: List<Color>, size: Int = 26, alpha: Float = 
 
 @Composable
 // The mark, the flat one without a box: on either theme.
-fun Logo(size: Int) = Image(painterResource(R.drawable.twindesk_logo), "TwinDesk", Modifier.size(size.dp))
+fun Logo(size: Int) = Image(painterResource(R.drawable.twindesk_logo), "Liguni Link", Modifier.size(size.dp))
 
 @Composable
 fun Dot(color: Color, size: Int = 8) = Box(Modifier.size(size.dp).clip(CircleShape).background(color))

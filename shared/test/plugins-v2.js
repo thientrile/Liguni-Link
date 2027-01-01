@@ -490,12 +490,13 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
     fs.mkdirSync(user, { recursive: true });
     const ipc = [], sentTo = [];
     const timers = [], set = [global.setTimeout, global.setInterval];
+    let checkStore;
     const fake = { app: { getPath: () => user, getVersion: () => '3.4.0', isPackaged: true, on() {}, relaunch() {}, quit() {} }, ipcMain: { handle: (n, fn) => ipc.push([n, fn]), on: (n) => ipc.push([n]) }, shell: {}, dialog: {}, BrowserWindow: class {}, nativeTheme: {} };
     const load = Module._load;
     Module._load = function (r, ...a) { return r === 'electron' ? fake : load.call(this, r, ...a); };
     const start = () => {
       for (const f of Object.keys(require.cache)) if (/shared[\\/]plugin/.test(f)) delete require.cache[f];
-      global.setTimeout = (fn, ms, ...a) => { timers.push(ms); return set[0](() => {}, 0); };
+      global.setTimeout = (fn, ms, ...a) => { timers.push(ms); if (fn.name === 'check') checkStore = fn; return set[0](() => {}, 0); };
       global.setInterval = (fn, ms) => { timers.push(ms); return set[1](() => {}, 1e6); };
       const wc = { send: (...a) => sentTo.push(a) };
       const win = { isDestroyed: () => false, webContents: wc };
@@ -528,6 +529,31 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
     const file = path.join(user, 'plugins/full/twindesk-plugin.json');
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('"version": "1.0.0"', '"version": "1.0.1"'));
     assert.deepStrictEqual(await ask({ do: 'restart' }), { restart: true }, 'updated: Restart needed');
+    const config = path.join(user, 'plugins.json');
+    fs.writeFileSync(config, JSON.stringify({ serial: 100, installed: { full: { version: '1.0.0', name: 'Full', source: 'store', on: false } } }));
+    start();
+    let serial = 41;
+    const floors = [];
+    const fetchIndex = async ({ minSerial }) => {
+      floors.push(minSerial);
+      if (serial < minSerial) throw new Error('stale catalog');
+      return { serial, plugins: [] };
+    };
+    const store = require('../plugin-store.js');
+    store.fetchIndex = fetchIndex;
+    await checkStore();
+    const saved = () => JSON.parse(fs.readFileSync(config, 'utf8'));
+    const catalogSerial = () => JSON.parse(fs.readFileSync(path.join(user, 'plugin-catalog.json'), 'utf8'))[store.KEY];
+    assert.strictEqual(catalogSerial(), 41, 'a legacy serial cannot block the new store');
+    assert.strictEqual(saved().serial, 100, 'the previous app can still reopen its store');
+    assert.strictEqual(saved().installed.full.on, false, 'the migration preserves installed plugins');
+    fs.writeFileSync(config, JSON.stringify({ serial: 101, installed: saved().installed })); // an older app saves its own config
+    serial = 40;
+    start();
+    require('../plugin-store.js').fetchIndex = fetchIndex;
+    await checkStore();
+    assert.deepStrictEqual(floors, [0, 41]);
+    assert.strictEqual(catalogSerial(), 41, 'the new store cannot roll back');
     Module._load = load;
   }
   console.log('plugins-v2: ok');

@@ -16,9 +16,9 @@ same as its switch) and takes it out of the lists after a restart. Its files and
 Install in Browse brings it back. Mouse, keyboard and the main pages can't be uninstalled. Login & UAC and Phone
 unlock can, except in Professional, where they're built in.
 
-**The store** is [twindesk-plugins](https://github.com/InukaAsith/twindesk-plugins): plugins come in by pull request
+**The store** is [Liguni-Link-plugin](https://github.com/thientrile/Liguni-Link-plugin): plugins come in by pull request
 and are listed once accepted. The list is signed with a key only that repo's publishing has (Ed25519), and each
-download has to match its SHA-256 in it. An older list than the last one seen is refused.
+download has to match its SHA-256 in it. The app refuses a catalog older than the last one it accepted under the same signing key.
 Download counts come from GitHub's list of the store's releases, asked when the Plugins window opens or on Refresh.
 
 **Developer mode**: switch it on at the bottom of Installed, then *Load plugin*. Off at

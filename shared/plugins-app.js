@@ -215,8 +215,19 @@ function begin(o, getWin) {
     asking ||= (async () => {
       const Store = require('./plugin-store.js');
       try {
-        const index = await Store.fetchIndex({ fetch: (u, x) => net.fetch(u, x), minSerial: dev.base ? 0 : cfg.serial, ...dev });
-        if (!dev.base && index.serial !== cfg.serial) { cfg.serial = index.serial; save(); }
+        const serialFile = path.join(root, 'plugin-catalog.json');
+        let serials = {};
+        if (!dev.base) {
+          try { serials = obj(JSON.parse(fs.readFileSync(serialFile, 'utf8'))); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+        }
+        const knownSerial = serials[Store.KEY];
+        const minSerial = Number.isSafeInteger(knownSerial) ? knownSerial : 0;
+        const index = await Store.fetchIndex({ fetch: (u, x) => net.fetch(u, x), minSerial, ...dev });
+        if (!dev.base && index.serial !== knownSerial) {
+          serials[Store.KEY] = index.serial;
+          fs.writeFileSync(serialFile + '.tmp', JSON.stringify(serials) + '\n', { mode: 0o600 });
+          fs.renameSync(serialFile + '.tmp', serialFile);
+        }
         list = Store.pick(index, o.system, process.arch, app.getVersion());
         listError = '';
         putCounts();
