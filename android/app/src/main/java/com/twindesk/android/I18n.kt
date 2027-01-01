@@ -88,8 +88,9 @@ object I18n {
     fun text(key: String): String = brand((if (lang == "en") null else messages[key]) ?: key.substringAfter('|'))
 
     // The catalogs are upstream's. The folders files are saved in, and TwinDesk TV, keep their name.
+    // (Not \w: on Android that is every language's letters, and Korean writes its particles right after a name.)
     internal fun brand(s: String): String = if ("TwinDesk" in s) NAME.replace(s, "Liguni Link") else s
-    private val NAME = Regex("(?<![/\\w]|› |› «|سپس )TwinDesk(?![/\\w]| TV)")
+    private val NAME = Regex("(?<![/A-Za-z]|› |› «|سپس )TwinDesk(?![/A-Za-z]| TV)")
 }
 
 private val VAR = Regex("\\{(\\w+)\\}")

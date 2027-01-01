@@ -115,6 +115,7 @@ const vi = JSON.parse(fs.readFileSync(path.join(APP, 'assets/i18n/vi.json'), 'ut
 assert.strictEqual(vi['Connected to {name}'], 'Đã kết nối với {name}');
 // The app's name in the shown texts (I18n.brand): a folder's name on the phone, and TwinDesk TV, stay in every language.
 const NAME = new RegExp(/NAME = Regex\("(.+)"\)/.exec(i18n)[1].replace(/\\\\/g, '\\'), 'g');
+assert.ok(!/\\w/.test(NAME.source), 'on Android \\w is every language\'s letters');
 const kept = (s) => (s.replace(NAME, '').match(/TwinDesk/g) || []).length;
 assert.strictEqual('TwinDesk {version}'.replace(NAME, 'Liguni Link'), 'Liguni Link {version}');
 for (const lang of Object.keys(LANGS)) {

@@ -1797,15 +1797,13 @@ function getStartup() {
 }
 function setStartup(on) {
   app.setLoginItemSettings({ openAtLogin: !!on, ...loginItem() });
-  if (keepsStartup()) require('./startup').save(store, on);
   startupSeen = null;
   pushState();
 }
-// The installed app's only: the Store's has the same settings folder and an entry of its own.
-const keepsStartup = () => app.isPackaged && !Store.STORE && !require('./portable').ON;
+// The installed app's only: the Store's has an entry of its own.
 function restoreStartup() {
-  if (!keepsStartup()) return;
-  require('./startup').restore({ app, store, loginItem: loginItem(), name: AUMID }).then((back) => {
+  if (!app.isPackaged || Store.STORE || require('./portable').ON) return;
+  require('./startup').restore({ app, loginItem: loginItem(), name: AUMID }).then((back) => {
     if (!back) return;
     console.log('[startup] Start with Windows was on and its entry was gone: put back');
     startupSeen = null;
