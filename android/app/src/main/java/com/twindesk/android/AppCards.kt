@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -105,7 +106,15 @@ fun NotifAppsCard(core: Core, name: String) {
     val screen = n.screenMode
     val shown = if (all || q.isNotBlank()) list else list.take(FIRST)
     MacCard(tr("Share notifications when")) {
-        Choice(listOf("always" to tr("Always"), "off" to tr("Screen is off"), "on" to tr("Screen is on")), screen.key, n::setScreenMode)
+        val options = listOf(
+            NotificationScreen.ALWAYS to tr("Always"),
+            NotificationScreen.OFF to tr("Screen is off"),
+            NotificationScreen.ON to tr("Screen is on"),
+        )
+        options.forEachIndexed { i, (mode, label) ->
+            val pick = { n.setScreenMode(mode.key) }
+            MacRow(label, first = i == 0, onClick = pick) { RadioButton(selected = screen == mode, onClick = null) }
+        }
     }
     MacCard(tr("Apps"), action = {
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {

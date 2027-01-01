@@ -720,7 +720,7 @@ function phone(S) {
       list: (dev) => { const id = notifs(dev); return (S.d.notifs.history || []).filter((x) => mine(x, id)).map((x) => ({ id: x.id, app: x.app, appName: x.appName, title: x.title, text: x.body, at: x.at, reply: !!x.reply, picture: !!x.pic, actions: (x.actions || []).map((a, i) => ({ i, label: typeof a === 'string' ? a : str(a && (a.title || a.label || a.t), 100) })) })); },
       open: (nid, dev) => {
         const id = notifs(dev);
-        const notice = (S.d.notifs.history || []).find((n) => mine(n, id) && (n.id === nid || (n.from === id && n.key === nid)));
+        const notice = (S.d.notifs.history || []).find((n) => n.from === id && (n.id === nid || n.key === nid));
         if (!notice) refuse('That notification is gone');
         if (S.net().info(id).os !== 'android') refuse('Opening a notification app needs Android');
         const { views } = S.unit(id);

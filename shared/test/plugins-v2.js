@@ -190,7 +190,11 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   assert.strictEqual(await cap('phone.notifications.open', 'n1', 'phone1'), true);
   assert.strictEqual(await cap('phone.notifications.open', 'n2', 'phone1'), true);
   assert.deepStrictEqual(opened, [['com.example.chat', 'Chat'], ['com.example.mail', 'Mail']]);
-  await assert.rejects(cap('phone.notifications.open', 'missing', 'phone1'), /notification is gone/);
+  notifs.history.push({ id: 'other', from: 'phone2', app: 'com.example.chat' }, { id: 'unknown', app: 'com.example.chat' });
+  for (const id of ['missing', 'other', 'unknown']) {
+    await assert.rejects(cap('phone.notifications.open', id, 'phone1'), /notification is gone/);
+  }
+  assert.strictEqual(opened.length, 2);
   await assert.rejects(cap('phone.notifications.open', 'n1', 'phone9'), /isn’t connected/);
   settings.notifs.receive = false;
   await assert.rejects(cap('phone.notifications.open', 'n1', 'phone1'), /Notifications is off/);

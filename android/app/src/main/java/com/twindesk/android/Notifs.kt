@@ -9,11 +9,12 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
 import android.provider.Settings
 import android.util.Base64
+import android.view.Display
 import java.io.ByteArrayOutputStream
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -23,10 +24,14 @@ import org.json.JSONObject
 enum class NotificationScreen(val key: String) {
     ALWAYS("always"), ON("on"), OFF("off");
 
-    fun allows(interactive: Boolean?): Boolean = when (this) {
+    fun allows(state: Int?): Boolean = when (this) {
         ALWAYS -> true
-        ON -> interactive == true
-        OFF -> interactive == false
+        ON -> when (state) {
+            Display.STATE_ON, Display.STATE_DOZE, Display.STATE_DOZE_SUSPEND,
+            Display.STATE_VR, Display.STATE_ON_SUSPEND -> true
+            else -> false
+        }
+        OFF -> state == Display.STATE_OFF
     }
 
     companion object {
@@ -338,13 +343,19 @@ class Notifs(core: Core) : Feature(core) {
         if (n.category == Notification.CATEGORY_CALL && core.hub.callsOn) return // the computer shows the call itself
         seen(pkg)
         if (!sends(pkg)) return
-        if (!held && !screenMode.allows(core.ctx.getSystemService(PowerManager::class.java)?.isInteractive)) return
+        if (!held) {
+            val mode = screenMode
+            if (mode != NotificationScreen.ALWAYS) {
+                val screen = core.ctx.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+                if (!mode.allows(screen?.state)) return
+            }
+        }
 
         val x = n.extras
         val title = extractTitle(x)
         val text = extractText(x)
         if (title.isEmpty() && text.isEmpty()) return
-        if (!held && core.nearIf?.holdsNotif(sbn.key) == true) return // away: sent on coming back, if it's still here
+        if (!held && core.nearIf?.holdsNotif(sbn.key, sbn.postTime) == true) return // away: sent on coming back, if it's still here
 
         // Deduplicate rapid duplicate notifications (e.g. summary + child sent at same instant);
         // a progress bar instead: once a second, and always its end.
@@ -404,9 +415,9 @@ class Notifs(core: Core) : Feature(core) {
 
     // Back near the computer (Near.kt): of what came meanwhile, the notifications still here, oldest first.
     // quiet: marked held, so they don't pop up there.
-    fun sendHeld(keys: Set<String>, max: Int, quiet: Boolean) {
+    fun sendHeld(posts: Map<String, Long>, max: Int, quiet: Boolean) {
         val l = NotifListener.running ?: return
-        runCatching { l.activeNotifications }.getOrNull()?.filter { it.key in keys }?.sortedBy { it.postTime }?.takeLast(max)
+        runCatching { l.activeNotifications }.getOrNull()?.filter { posts[it.key] == it.postTime }?.sortedBy { it.postTime }?.takeLast(max)
             ?.forEach { runCatching { posted(it, held = true, quiet = quiet) } }
     }
     fun chatsBack() { if (chatsWanted) chatSnapshot() }
