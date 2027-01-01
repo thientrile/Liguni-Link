@@ -93,6 +93,11 @@ class WidgetModelTest {
         assertEquals("$at\nDesk", dated(at, "Desk", false)); assertEquals("$at, Desk", dated(at, "Desk", true)); assertEquals(at, dated(at, "", true))
     }
 
+    @Test fun unlockShowsTheLockAsItWas() {
+        assertEquals("lock", unlockIcon(UnlockState.LOCKED)); assertEquals("lockOpen", unlockIcon(UnlockState.UNLOCKED))
+        for (s in UnlockState.entries - setOf(UnlockState.LOCKED, UnlockState.UNLOCKED)) assertEquals("$s", "shield", unlockIcon(s))
+    }
+
     @Test fun unlockNeverLooksLive() {
         assertEquals("Was locked", unlockTitle(UnlockState.LOCKED)); assertEquals("Was unlocked", unlockTitle(UnlockState.UNLOCKED))
         for (s in UnlockState.entries) {
@@ -109,7 +114,7 @@ class WidgetModelTest {
         assertEquals("Desk not connected" to "Tap to connect", w(LinkState.AWAY))
         assertEquals("Desk not connected" to "Tried to connect Dec 23, 14:05", w(LinkState.CONNECTING))
         assertEquals("not that the other one is connected", "Desk not connected" to "Tap to switch to it", w(LinkState.OTHER))
-        assertEquals("TwinDesk is closed" to "Tap to connect to Desk", w(LinkState.CLOSED))
+        assertEquals("Liguni Link is closed" to "Tap to connect to Desk", w(LinkState.CLOSED))
     }
 
     // ---- Unlock ----

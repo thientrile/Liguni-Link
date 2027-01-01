@@ -228,6 +228,7 @@ object Ico {
     val present = lineIcon("present", "M2.5 3.5h15v9.5h-15z M10 13v3.5 M7 17h6 M6 10l3-3 2 2 3-3")
     val send = lineIcon("send", "M3 5h5l1.5 2H17v9H3z M10 14.5v-5 M7.8 11.5 10 9.3l2.2 2.2")
     val lock = lineIcon("lock", "M5 9h10v8H5z M7 9V6.5a3 3 0 0 1 6 0V9 M10 12v2")
+    val lockOpen = lineIcon("lockOpen", "M5 9h10v8H5z M7 9V5.5a3 3 0 0 1 5.8-1 M10 12v2")
     val sleep = lineIcon("sleep", "M15 13.8A6.6 6.6 0 0 1 6.8 5.3a6.6 6.6 0 1 0 8.2 8.5z M10.3 6.2h2.9l-2.9 3.4h2.9 M14.6 2.6h2.6l-2.6 3h2.6")
     val dnd = lineIcon("dnd", "M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z M6.5 10h7")
     val bluetooth = lineIcon("bluetooth", "M6 6.5l8 7-4 3.5V3l4 3.5-8 7")

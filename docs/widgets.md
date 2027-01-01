@@ -45,7 +45,7 @@ They are a nice extra: they may not cost battery, memory or speed.
   whatever needs a session is said in the past with its date and time: Connected Dec 23, 14:05. Was unlocked,
   Dec 23, 14:05. Played Dec 23, 14:05. The time is when it became so, or was last drawn. The date is there
   today too: a picture that stays over midnight couldn't add it.
-- Nothing looks live: no green dot, one picture for locked and unlocked, one button for play and pause,
+- Nothing looks live: no green dot, one button for play and pause,
   and Quick actions don't show ringing, muted or Do not disturb as on.
 - Not connected and TwinDesk is closed have no time: with TwinDesk not running they are true.
 - A tap is checked against the session as it is then. Without one it connects, and does nothing else;
@@ -77,7 +77,8 @@ for the first reading; the Mac and NVIDIA need a process each) and the network o
 
 ## Unlock
 
-The widget holds nothing and decides nothing, and isn't a lock indicator. Its tap opens
+The widget holds nothing and decides nothing. Its picture is a closed or an open lock, as the computer last
+said it was (a shield when it can't be unlocked from here); the words say when that was. Its tap opens
 `WidgetUnlockActivity` (not exported), also when it said unlocked. That connects if there is no session (at
 most 20 seconds, a touch gives up), waits for the computer's `unlock.state`, and only if it is locked
 sends `unlock.want` and shows `Unlock.prompt` for the computer's request, exactly as Overview does. The
