@@ -19,12 +19,13 @@ const value = (key, name) => new Promise((resolve) => execFile(path.join(DIR, 'c
 }));
 
 // At the installed app's start. True: the entry was put back.
+// shortcut: an entry taken before Windows listed it (the first sign-in after turning it on) stays gone; keep the choice in the registry if that is ever met.
 async function restore({ app, loginItem, name, ask = value, exists = fs.existsSync }) {
   const [run, approved] = await Promise.all([ask('Run', name), ask('Explorer\\StartupApproved\\Run', name)]);
   // An odd first byte: turned off in Task Manager. The app's own switch takes both values away, so one
   // left alone means it was on.
   if (approved ? parseInt(approved.slice(0, 2), 16) & 1 : !run) return false;
-  if (run && exists((/^"([^"]+)"/.exec(run) || [0, run])[1])) return false; // this one's, or another copy's (TwinDesk Portable)
+  if (run && exists(/^"?(.*?\.exe)|$/i.exec(run)[1] || run)) return false; // this one's, or another copy's (TwinDesk Portable)
   app.setLoginItemSettings({ openAtLogin: true, ...loginItem });
   return true;
 }

@@ -39,6 +39,7 @@ async function start({ run = null, approved = null, files = [exe] }) {
   assert.deepStrictEqual(await start({ run: ours, approved: off }), left);
   assert.deepStrictEqual(await start({ run: theirs, approved: off }), left);
   assert.deepStrictEqual(await start({ run: theirs, files: [exe, old] }), left, "another copy's");
+  assert.deepStrictEqual(await start({ run: `${old} --hidden`, files: [exe, old] }), left, 'without quotes too');
 
   for (const f of ['main.js', 'mesh/main.js']) {
     const src = fs.readFileSync(path.join(__dirname, '../../windows', f), 'utf8');
