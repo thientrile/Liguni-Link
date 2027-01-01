@@ -54,7 +54,6 @@ class Notifs(core: Core) : Feature(core) {
         val mode = NotificationScreen.from(key)
         if (mode == screenMode) return
         core.store.setPrefsString("notifs.screen", mode.key)
-        core.nearIf?.clearHeldNotifications()
         core.changed()
     }
 
@@ -346,19 +345,15 @@ class Notifs(core: Core) : Feature(core) {
         if (n.category == Notification.CATEGORY_CALL && core.hub.callsOn) return // the computer shows the call itself
         seen(pkg)
         if (!sends(pkg)) return
-        if (!held) {
-            val mode = screenMode
-            if (mode != NotificationScreen.ALWAYS) {
-                val screen = core.ctx.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
-                if (!mode.allows(screen?.state)) return
-            }
-        }
+        val screenState = if (held) null else core.ctx.getSystemService(DisplayManager::class.java)
+            ?.getDisplay(Display.DEFAULT_DISPLAY)?.state
+        if (!held && !screenMode.allows(screenState)) return
 
         val x = n.extras
         val title = extractTitle(x)
         val text = extractText(x)
         if (title.isEmpty() && text.isEmpty()) return
-        if (!held && core.nearIf?.holdsNotif(sbn.key, sbn.postTime) == true) return // away: sent on coming back, if it's still here
+        if (!held && core.nearIf?.holdsNotif(sbn.key, sbn.postTime, screenState) == true) return // away: sent on coming back, if it's still here
 
         // Deduplicate rapid duplicate notifications (e.g. summary + child sent at same instant);
         // a progress bar instead: once a second, and always its end.

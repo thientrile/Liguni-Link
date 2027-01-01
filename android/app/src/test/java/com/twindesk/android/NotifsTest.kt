@@ -3,6 +3,7 @@
 package com.twindesk.android
 
 import android.view.Display
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +24,15 @@ class NotifsTest {
         assertTrue(NotificationScreen.OFF.allows(Display.STATE_OFF))
         assertFalse(NotificationScreen.OFF.allows(Display.STATE_ON))
         assertFalse(NotificationScreen.OFF.allows(null))
+    }
+
+    @Test
+    fun queuedPostsAreFilteredByTheNewModeAndTheirOriginalScreenState() {
+        val screenOff = HeldNotification(1000, 100, Display.STATE_OFF)
+        val screenOn = HeldNotification(2000, 200, Display.STATE_ON)
+        val posts = linkedMapOf("off" to screenOff, "on" to screenOn)
+        assertEquals(mapOf("off" to screenOff), drainHeldNotifications(posts, NotificationScreen.OFF))
+        assertTrue(posts.isEmpty())
     }
 
     @Test
