@@ -186,7 +186,8 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   assert.deepStrictEqual(await cap('phone.photos.list', {}, 'phone1'), { items: [], more: true, next: '17:4' });
   await assert.rejects(cap('phone.files.list', '../etc'), /path/);
   await assert.rejects(cap('phone.calls.log', 'phone9'), /isn’t connected/);
-  assert.strictEqual((await cap('phone.notifications.list')).length, 2);
+  const notices = await cap('phone.notifications.list');
+  assert.deepStrictEqual(notices.map(({ id, key }) => [id, key]), [['n1', 'n1'], ['phone1\nn2', 'n2']]);
   assert.strictEqual(await cap('phone.notifications.open', 'n1', 'phone1'), true);
   assert.strictEqual(await cap('phone.notifications.open', 'n2', 'phone1'), true);
   assert.deepStrictEqual(opened, [['com.example.chat', 'Chat'], ['com.example.mail', 'Mail']]);
