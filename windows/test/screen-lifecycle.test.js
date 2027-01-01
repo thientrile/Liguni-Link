@@ -6,7 +6,7 @@ const Module = require('node:module');
 const P = require('../../shared/protocol');
 const ipcMain = new EventEmitter();
 const powerMonitor = new EventEmitter(); // unlock-screen / resume (#81)
-const display = { id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } };
+const display = { id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1080 } };
 let sources;
 class BrowserWindow extends EventEmitter {
   constructor() { super(); this.webContents = Object.assign(new EventEmitter(), { send() {} }); this.visible = false; }
@@ -15,6 +15,7 @@ class BrowserWindow extends EventEmitter {
   isDestroyed() { return !!this.destroyed; }
   isVisible() { return this.visible; }
   isMinimized() { return false; }
+  getBounds() { return display.bounds; }
   show() { this.visible = true; this.emit('show'); }
   focus() {}
   setTitle() {}

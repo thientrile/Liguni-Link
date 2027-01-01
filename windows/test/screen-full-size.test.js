@@ -28,6 +28,7 @@ const electron = {
   app: { getLocale: () => 'en' }, ipcMain: new EventEmitter(), BrowserWindow,
   screen: Object.assign(new EventEmitter(), { getAllDisplays: () => [wide, small], getPrimaryDisplay: () => wide, getDisplayMatching: () => on }),
 };
+for (const d of [wide, small]) d.workArea = d.bounds;
 const load = Module._load;
 Module._load = function (id, ...args) { return id === 'electron' ? electron : load.call(this, id, ...args); };
 const Screen = require('../screen');
