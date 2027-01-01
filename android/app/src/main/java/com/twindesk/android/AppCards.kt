@@ -18,9 +18,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,7 +106,20 @@ fun NotifAppsCard(core: Core, name: String) {
     // Captures of the card lambda. Allow mode can change while the app list and the send count do
     // not, and Show all is local state the lambda would not treat as a new capture.
     val allow = n.allowMode
+    val screen = n.screenMode
     val shown = if (all || q.isNotBlank()) list else list.take(FIRST)
+    MacCard(tr("Share notifications when"), modifier = Modifier.selectableGroup()) {
+        val options = listOf(
+            NotificationScreen.ALWAYS to tr("Always"),
+            NotificationScreen.OFF to tr("Screen is off"),
+            NotificationScreen.ON to tr("Screen is on"),
+        )
+        options.forEachIndexed { i, (mode, label) ->
+            val selected = screen == mode
+            val row = Modifier.selectable(selected, role = Role.RadioButton) { n.setScreenMode(mode.key) }
+            MacRow(label, first = i == 0, modifier = row) { RadioButton(selected = selected, onClick = null) }
+        }
+    }
     MacCard(tr("Apps"), action = {
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             TextButton(onClick = { n.setAll(list.map { it.pkg }, true) }) { Text(tr("All"), color = pal.accent, fontSize = 13.sp) }

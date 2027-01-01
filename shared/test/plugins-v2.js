@@ -120,7 +120,7 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
     hub: { calls: true, messages: false, media: true, files: true }, ui: { theme: 'system', token: 'x' },
   };
   const acts = { setKvm: (v) => Object.assign(settings.kvm, v), setClipboard: (v) => Object.assign(settings.clipboard, v), setLook: (v) => Object.assign(settings.ui, v), hub: (a) => { if (a.do === 'set') settings.hub[a.what] = a.on; } };
-  const ctl = [];
+  const ctl = [], opened = [];
   const discovery = Object.assign(new EventEmitter(), { near: [], list: () => discovery.near });
   const shortcuts = new Map();
   let idle = 0, lock = 'active';
@@ -130,10 +130,11 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   };
   const wins = [{ wid: 7, app: 'Editor', title: 'a.txt' }, { wid: 8, app: 'Browser', title: 'Home' }];
   const did = [];
+  const notifs = { history: [{ id: 'n1', app: 'com.example.chat', appName: 'Chat', title: 'Hi', from: 'phone1' }, { id: 'phone1\nn2', key: 'n2', app: 'com.example.mail', appName: 'Mail', from: 'phone1' }], act: () => true, dismiss: () => true };
   const services = new PluginServices({
     system: 'win', net: () => host.net, log: () => {}, electron, windows: () => ({ confirm: async (id, name, o) => { did.push([id, name, o.title]); return 'deny'; }, open: () => ({ on() {} }) }),
     deckSys: { wins: async () => ({ windows: wins, front: 7 }), apps: async () => [{ id: 'x', name: 'X' }], audio: async () => ({ volume: 0.5 }), volume: async (v) => did.push(['volume', v]), caps: () => ({}) },
-    deps: () => ({ settings, t: (s) => s, helper, discovery, actions: acts, notifs: { history: [{ id: 'n1', app: 'a', title: 'Hi' }], act: () => true, dismiss: () => true }, devctl: { do: (c) => ctl.push(c), remote: { battery: 50, qs: { torch: false } } }, hub: () => null, phone: { info: { battery: 80 }, apps: [] }, views: null, api: null }),
+    deps: () => ({ settings, t: (s) => s, helper, discovery, actions: acts, notifs, devctl: { do: (c) => ctl.push(c), remote: { battery: 50, qs: { torch: false } } }, hub: () => null, phone: { info: { battery: 80 }, apps: [] }, views: { openNotified: (...args) => opened.push(args) }, api: null }),
   });
   const kept = {};
   const host = new PluginHost({ system: 'win', version: '3.4.0', dir: FIX, dataDir: path.join(tmp, 'data'), log: (s) => { if (/contributes has no|card broke/.test(s)) logs.push(s); }, services: { v2: (c, h) => services.v2(c, h), stopped() {}, notify() {} },
@@ -185,7 +186,24 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   assert.deepStrictEqual(await cap('phone.photos.list', {}, 'phone1'), { items: [], more: true, next: '17:4' });
   await assert.rejects(cap('phone.files.list', '../etc'), /path/);
   await assert.rejects(cap('phone.calls.log', 'phone9'), /isn’t connected/);
-  assert.strictEqual((await cap('phone.notifications.list')).length, 1);
+  const notices = await cap('phone.notifications.list');
+  assert.deepStrictEqual(notices.map(({ id, key }) => [id, key]), [['n1', 'n1'], ['phone1\nn2', 'n2']]);
+  assert.strictEqual(await cap('phone.notifications.open', 'n1', 'phone1'), true);
+  assert.strictEqual(await cap('phone.notifications.open', 'n2', 'phone1'), true);
+  assert.deepStrictEqual(opened, [['com.example.chat', 'Chat'], ['com.example.mail', 'Mail']]);
+  notifs.history.push({ id: 'other', from: 'phone2', app: 'com.example.chat' }, { id: 'unknown', app: 'com.example.chat' });
+  for (const id of ['missing', 'other', 'unknown']) {
+    await assert.rejects(cap('phone.notifications.open', id, 'phone1'), /notification is gone/);
+  }
+  for (const id of [undefined, null, '', ' ', 1]) {
+    await assert.rejects(cap('phone.notifications.open', id, 'phone1'), /notification ID is required/);
+  }
+  await assert.rejects(cap('phone.notifications.open'), /notification ID is required/);
+  assert.strictEqual(opened.length, 2);
+  await assert.rejects(cap('phone.notifications.open', 'n1', 'phone9'), /isn’t connected/);
+  settings.notifs.receive = false;
+  await assert.rejects(cap('phone.notifications.open', 'n1', 'phone1'), /Notifications is off/);
+  settings.notifs.receive = true;
 
   // ---- control: no more than its list, and never a consent ----
   {

@@ -620,11 +620,11 @@ fun MacCard(title: String = "", modifier: Modifier = Modifier, plain: Boolean = 
 // A row: label and hint on the left, controls on the right; a hairline between rows. Controls too
 // wide to leave the label room (under ~half the row) go on their own line under it, at the right.
 @Composable
-fun MacRow(label: String, hint: String = "", first: Boolean = false, onClick: (() -> Unit)? = null, icon: ImageVector? = null, controls: @Composable RowScope.() -> Unit = {}) {
+fun MacRow(label: String, hint: String = "", first: Boolean = false, onClick: (() -> Unit)? = null, icon: ImageVector? = null, modifier: Modifier = Modifier, controls: @Composable RowScope.() -> Unit = {}) {
     Column {
         if (!first) Box(Modifier.padding(start = if (icon != null) 70.dp else if (Modern.on) 20.dp else 16.dp, end = if (Modern.on) 20.dp else 0.dp).fillMaxWidth().height(if (Modern.on) 0.5.dp else 1.dp).background(pal.line))
         Row(
-            Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = if (Modern.on) 20.dp else 16.dp, vertical = if (Modern.on) 14.dp else 12.dp),
+            modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = if (Modern.on) 20.dp else 16.dp, vertical = if (Modern.on) 14.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) Box(Modifier.padding(end = 14.dp)) { Tile(icon, listOf(pal.accent, pal.accent), 36) }

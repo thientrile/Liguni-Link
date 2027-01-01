@@ -41,6 +41,11 @@ import org.json.JSONObject
 import java.nio.ByteBuffer
 import java.util.UUID
 
+internal data class HeldNotification(val postedAt: Long, val heldAt: Long, val screenState: Int?)
+
+internal fun drainHeldNotifications(held: MutableMap<String, HeldNotification>, mode: NotificationScreen) =
+    synchronized(held) { held.filterValues { mode.allows(it.screenState) }.also { held.clear() } }
+
 class Near(core: Core) : Feature(core) {
     companion object {
         private const val ANSWER_MS = 5_000L // no near.key by then: a TwinDesk there that doesn't know this
@@ -67,19 +72,19 @@ class Near(core: Core) : Feature(core) {
     fun setScreen(id: String, on: Boolean) = set(id) { core.store.setFlag("near.screen.$id", on) }
     fun setLevel(id: String, v: String) = set(id) { core.store.setPrefsString("near.level.$id", v) }
     private fun set(id: String, change: () -> Unit) {
+        val wasHolding = id == hostId && hold(id)
         change()
+        if (wasHolding && id == hostId && !hold(id)) release()
         if (core.host?.id == id) { apply(); told = "" }
         else if (!screen(id)) openAdb()
         refresh()
-        if (!hold(hostId)) release()
         core.nearSlot.settle(lockWanted) // all off: as if it had never been
         core.changed()
     }
     // Hold was switched off while away: what waited goes now, as it would coming back.
     private fun release() {
-        val keys = synchronized(held) { held.keys.toSet().also { held.clear() } }
-        if (keys.isEmpty()) return
-        if (beacon.isNotEmpty()) core.notifs.sendHeld(keys, BACK_MAX, quiet = true)
+        val posts = drainHeldNotifications(held, core.notifs.screenMode).mapValues { it.value.postedAt }
+        if (posts.isNotEmpty() && beacon.isNotEmpty()) core.notifs.sendHeld(posts, BACK_MAX, quiet = true)
         core.notifs.chatsBack()
     }
     fun forget(id: String) {
@@ -102,7 +107,7 @@ class Near(core: Core) : Feature(core) {
     @Volatile private var hereAt = "" // which computer
     @Volatile var out = NearOut(false, "searching"); private set
     private var told = ""
-    private val held = LinkedHashMap<String, Long>() // notifications that came while away, by key, and when
+    private val held = LinkedHashMap<String, HeldNotification>()
 
     val here get() = hereUntil > clock() && hereAt == hostId
     val active get() = running
@@ -309,9 +314,13 @@ class Near(core: Core) : Feature(core) {
     }
 
     // Notifs: is this one kept here (and remembered, for coming back)?
-    fun holdsNotif(k: String): Boolean {
+    fun holdsNotif(k: String, postedAt: Long, screenState: Int?): Boolean {
         if (!running || !hold(hostId) || near()) return false
-        synchronized(held) { held.remove(k); held[k] = clock(); if (held.size > 200) held.remove(held.keys.first()) }
+        synchronized(held) {
+            held.remove(k)
+            held[k] = HeldNotification(postedAt, clock(), screenState)
+            if (held.size > 200) held.remove(held.keys.first())
+        }
         return true
     }
 
@@ -326,10 +335,11 @@ class Near(core: Core) : Feature(core) {
     // A TwinDesk there that doesn't know held (it never answered) would show each: it gets none.
     private fun back() {
         val now = clock()
-        val (fresh, old) = synchronized(held) { held.entries.partition { now - it.value < FRESH_MS }.let { (a, b) -> a.map { it.key }.toSet() to b.map { it.key }.toSet() }.also { held.clear() } }
-        if (hold(hostId) && fresh.isNotEmpty()) core.notifs.sendHeld(fresh, BACK_MAX, quiet = old.isNotEmpty())
+        val (fresh, old) = drainHeldNotifications(held, core.notifs.screenMode).entries
+            .partition { now - it.value.heldAt < FRESH_MS }
+        if (hold(hostId) && fresh.isNotEmpty()) core.notifs.sendHeld(fresh.associate { it.key to it.value.postedAt }, BACK_MAX, quiet = old.isNotEmpty())
         if (beacon.isEmpty()) return
-        if (hold(hostId) && old.isNotEmpty()) core.notifs.sendHeld(old, BACK_MAX, quiet = true)
+        if (hold(hostId) && old.isNotEmpty()) core.notifs.sendHeld(old.associate { it.key to it.value.postedAt }, BACK_MAX, quiet = true)
         core.notifs.chatsBack()
     }
 

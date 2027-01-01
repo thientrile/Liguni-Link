@@ -79,13 +79,18 @@ class Store(private val ctx: Context) {
     fun putHost(h: Host, key: String = "hosts") {
         val old = hosts(key)
         if (key == "hosts" && old.any { it.id == h.id && it.fp != h.fp }) prefs.edit().remove("taskAlerts.${h.id}").apply()
+        if (key == "hosts") old.filter { it.id == h.id && it.fp != h.fp }.forEach { setFlag(calendarShareKey(it.id, it.fp), false) }
         saveHosts(listOf(h) + old.filter { it.id != h.id }, key)
     }
 
     fun forgetHost(id: String, key: String = "hosts") {
         if (key == "hosts") prefs.edit().remove("taskAlerts.$id").apply()
-        saveHosts(hosts(key).filter { it.id != id }, key)
+        val old = hosts(key)
+        if (key == "hosts") old.filter { it.id == id }.forEach { setFlag(calendarShareKey(it.id, it.fp), false) }
+        saveHosts(old.filter { it.id != id }, key)
     }
+
+    fun calendarShareKey(id: String, fp: String) = "calendar.share.$id.$fp"
 
     // Settings: one boolean per switch.
     fun flag(key: String, default: Boolean): Boolean = prefs.getBoolean(key, default)
