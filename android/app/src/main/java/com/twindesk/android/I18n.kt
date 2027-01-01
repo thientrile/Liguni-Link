@@ -85,7 +85,11 @@ object I18n {
     }.getOrDefault(emptyMap())
 
     // "camera|Back": one English word with another meaning there; English shows what follows the |.
-    fun text(key: String): String = (if (lang == "en") null else messages[key]) ?: key.substringAfter('|')
+    fun text(key: String): String = brand((if (lang == "en") null else messages[key]) ?: key.substringAfter('|'))
+
+    // The catalogs are upstream's. The folders files are saved in, and TwinDesk TV, keep their name.
+    internal fun brand(s: String): String = if ("TwinDesk" in s) NAME.replace(s, "Liguni Link") else s
+    private val NAME = Regex("(?<![/\\w]|› |› «|سپس )TwinDesk(?![/\\w]| TV)")
 }
 
 private val VAR = Regex("\\{(\\w+)\\}")

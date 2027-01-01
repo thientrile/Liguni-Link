@@ -15,6 +15,22 @@
   ${EndIf}
 !macroend
 
+; A first install goes in Program Files\Liguni Link (Pro), not a folder named after the .exe.
+!undef APP_FILENAME
+!define APP_FILENAME "${PRODUCT_NAME}"
+
+; electron-builder adds that folder to a path without it: not to the one TwinDesk is already in, which
+; an update keeps (the Full KVM service and pinned shortcuts point there).
+!macro customPageAfterChangeDir
+  !undef MUI_PAGE_CUSTOMFUNCTION_PRE
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE keepInstallDir
+  Function keepInstallDir
+    ${If} $INSTDIR != $perMachineInstallationFolder
+      Call instFilesPre
+    ${EndIf}
+  FunctionEnd
+!macroend
+
 !macro customInit
   nsExec::Exec 'taskkill /f /im macshare-winhelper.exe'
   nsExec::Exec 'taskkill /f /im macshare-winhelper-multi.exe'

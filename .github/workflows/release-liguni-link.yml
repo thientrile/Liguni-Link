@@ -152,8 +152,6 @@ jobs:
             name="${name/#twindesk-/liguni-link-}"
             cp -- "builds/$file" "release-assets/$name"
           done
-          # Android 3.6.6 looks for this exact filename prefix when updating.
-          cp -- "release-assets/Liguni-Link-$version-full.apk" "release-assets/TwinDesk-$version-full.apk"
 
           release=$(gh release view "$TAG" --json isDraft,targetCommitish) || release=''
           if [ -n "$release" ]; then

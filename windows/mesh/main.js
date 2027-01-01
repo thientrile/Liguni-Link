@@ -903,6 +903,7 @@ function start() {
     pendingMacApp = null;
   });
   createTray();
+  restoreStartup();
   if (!startHidden) createMainWindow(); // in the tray: made when it's first opened
   if (!openLink(process.argv) && !sendTo.handle(process.argv) && !shareFolderArg(process.argv) && !openMacAppArg(process.argv)) openPhoneAppArg(process.argv);
   setTimeout(checkFirewall, 3000);
@@ -1945,8 +1946,20 @@ function getStartup() {
 }
 function setStartup(on) {
   app.setLoginItemSettings({ openAtLogin: !!on, ...loginItem() });
+  if (keepsStartup()) require('../startup').save(store, on);
   startupSeen = null;
   pushState();
+}
+// The installed app's only: the Store's has the same settings folder and an entry of its own.
+const keepsStartup = () => app.isPackaged && !Store.STORE && !require('../portable').ON;
+function restoreStartup() {
+  if (!keepsStartup()) return;
+  require('../startup').restore({ app, store, loginItem: loginItem(), name: AUMID }).then((back) => {
+    if (!back) return;
+    console.log('[startup] Start with Windows was on and its entry was gone: put back');
+    startupSeen = null;
+    pushState();
+  }).catch((e) => console.log('[startup] ' + e.message));
 }
 
 function saveSettings() {

@@ -29,6 +29,9 @@ const electronVersion = require(path.join(WIN, 'node_modules', 'electron', 'pack
 // (the service, its agent and the tab); the normal installers have none of it, and the
 // Full KVM one is named apart. Never the Store's (its MSIX can't carry services).
 const FULL_KVM = process.env.TWINDESK_EDITION === 'full-kvm';
+// What people see: the installer, its folder, Installed apps, the .exe's description. The .exe itself stays
+// TwinDesk.exe (executableName): the firewall rules, shortcuts, the service and updates go by it.
+const PRODUCT = FULL_KVM ? 'Liguni Link Pro' : 'Liguni Link';
 const SKIP = new Set(['node_modules', 'dist', 'installer', 'docker', 'test', 'package-lock.json', ...(FULL_KVM ? ['service', 'build.cmd'] : ['fullkvm'])]); // tests (mesh/test) stay out of the package
 const STORE = process.argv.includes('store');
 const PORTABLE = process.argv.includes('portable');
@@ -262,7 +265,7 @@ async function pack(arch) {
     projectDir: WIN,
     config: {
       appId: 'org.macshare.windows',
-      productName: 'TwinDesk',
+      productName: PRODUCT,
       copyright: 'Copyright (C) 2026 inukaasith',
       electronVersion,
       directories: { app: STAGE, output: path.join(WIN, 'dist') },
@@ -284,7 +287,7 @@ async function pack(arch) {
         uninstallerIcon: path.join(__dirname, 'icon.ico'),
         license: path.join(ROOT, 'LICENSE'),
         include: path.join(__dirname, FULL_KVM ? 'installer-fullkvm.nsh' : 'installer.nsh'),
-        shortcutName: FULL_KVM ? 'Liguni Link Pro' : 'Liguni Link',
+        shortcutName: PRODUCT,
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
         runAfterFinish: true,
@@ -305,7 +308,7 @@ async function packPortable(arch) {
     projectDir: WIN,
     config: {
       appId: 'org.macshare.windows',
-      productName: 'TwinDesk',
+      productName: 'Liguni Link Portable',
       copyright: 'Copyright (C) 2026 inukaasith',
       electronVersion,
       directories: { app: STAGE, output: path.join(WIN, 'dist') },

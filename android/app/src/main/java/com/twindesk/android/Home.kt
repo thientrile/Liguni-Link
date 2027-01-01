@@ -732,7 +732,7 @@ private fun phoneCards(core: Core, v: Int, tabs: List<HomeTab>, wide: Boolean): 
 private fun idleCards(core: Core, v: Int, away: Focus.Dev?, tabs: List<HomeTab>, wide: Boolean): List<DeckCard> {
     val paired = core.hosts().isNotEmpty() || core.peer.paired().isNotEmpty()
     val conn = tr("Connect")
-    val td = "TwinDesk"
+    val td = "Liguni Link"
     val half = if (wide) 6 else 12
     return liveCards(core, v, null, tabs) + listOf(
         DeckCard("away", tr("Last connected"), conn, present = away != null) { if (away != null) AwayCard(core, v, away, tabs) },
