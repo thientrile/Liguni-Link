@@ -1978,7 +1978,7 @@ private fun SoundStart(core: Core) {
     if (core.mirror.wanted && !core.mirror.on) MacRow(tr("Show this screen"), core.mirror.error.ifEmpty { tr("Android asks once to share the screen") }) { Primary(tr("Start")) { core.sound.start(ctx) } }
     else if (core.mirror.on) MacRow(tr("Screen shared"), tr("Stop, or close its window on the computer.")) { Secondary(tr("Stop")) { core.sound.stop() } }
     if (core.sound.wanted && !core.sound.on) MacRow(tr("Start the sound"), tr("Android asks for permission to capture audio")) { Primary(tr("Start")) { core.sound.start(ctx) } }
-    else if (core.sound.on) MacRow(tr("Captured sound"), if (Quiet.on(core)) tr("Muted here while playing on the computer.") else tr("Also plays here. Wireless debugging plays it only on the computer.")) { Secondary(tr("Stop")) { core.sound.stop() } }
+    else if (core.sound.on) MacRow(tr("Captured sound"), if (Quiet.on(core) && core.sound.appTarget == null) tr("Muted here while playing on the computer.") else tr("Also plays here. Wireless debugging plays it only on the computer.")) { Secondary(tr("Stop")) { core.sound.stop() } }
 }
 
 // ---- General ----

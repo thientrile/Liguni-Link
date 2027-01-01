@@ -33,25 +33,62 @@ import org.json.JSONArray
 private const val RATE = 48000
 private const val FRAME = 960 // 20 ms
 private const val MAX_QUEUED = 96 * 1024L // bytes waiting on the socket: past this, sound is dropped (late sound is worse than none)
+private val APP_PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+")
+data class AppSoundTarget(val id: String, val uid: Int)
 
 class PhoneSound(core: Core) : Feature(core) {
-    @Volatile var wanted = false; private set // the computer asks for it
+    @Volatile private var allWanted = false
+    @Volatile var appTarget: AppSoundTarget? = null; private set
+    val wanted get() = allWanted || appTarget != null
     val on get() = SoundService.running?.soundOn == true
     @Volatile var error = ""; private set
 
     init { Quiet.back(core) } // a capture that ended with the app (a crash, a forced stop): the volume comes back
 
-    override fun onClosed() = want(false)
+    override fun onClosed() {
+        allWanted = false
+        appTarget = null
+        changed()
+    }
 
     override fun onMessage(t: String, m: org.json.JSONObject): Boolean {
+        if (t == Proto.T.PHONE_APP_SOUND_WANT) {
+            val id = m.optString("id")
+            val pkg = m.optString("pkg")
+            if (!id.matches(Regex("[a-f0-9]{24}"))) return true
+            if (pkg.isEmpty()) {
+                if (appTarget?.id == id) { appTarget = null; changed() }
+                return true
+            }
+            val uid = if (pkg.length <= 200 && APP_PACKAGE.matches(pkg)) {
+                runCatching {
+                    val info = core.ctx.packageManager.getPackageInfo(pkg, 0)
+                    info.applicationInfo?.uid?.takeIf { info.sharedUserId == null }
+                }.getOrNull()
+            } else null
+            if (uid == null || uid == android.os.Process.myUid()) {
+                if (appTarget?.id == m.optString("replaces")) { appTarget = null; changed() }
+                core.send(msg(Proto.T.PHONE_APP_SOUND_STATE, "id" to id, "error" to "This app’s audio cannot be captured"))
+                return true
+            }
+            val target = AppSoundTarget(id, uid)
+            if (appTarget != target) { appTarget = target; changed() } else tell()
+            return true
+        }
         if (t != Proto.T.PHONE_SOUND_WANT) return false
-        want(m.optBoolean("on"))
+        val on = m.optBoolean("on")
+        if (on != allWanted) { allWanted = on; changed() }
         return true
     }
 
-    private fun want(v: Boolean) {
-        if (v == wanted) return
-        wanted = v
+    fun stopApp(why: String) {
+        val target = appTarget ?: return
+        appTarget = null
+        changed()
+        core.send(msg(Proto.T.PHONE_APP_SOUND_STATE, "id" to target.id, "error" to why))
+    }
+
+    private fun changed() {
         error = ""
         Capture.changed(core)
         tell()
@@ -81,7 +118,13 @@ class PhoneSound(core: Core) : Feature(core) {
     // phone.sound.state {on, waiting (for Start here), error, codec}
     fun tell() {
         if (!core.link.connected) return
-        core.send(msg(Proto.T.PHONE_SOUND_STATE, "on" to on, "waiting" to (wanted && SoundService.running == null), "error" to error, "codec" to (SoundService.running?.codec ?: "")))
+        val running = SoundService.running
+        val app = appTarget
+        if (app != null) {
+            core.send(msg(Proto.T.PHONE_APP_SOUND_STATE, "id" to app.id, "on" to (on && running?.appTarget == app), "waiting" to (running == null && error.isEmpty()), "error" to error))
+        } else {
+            core.send(msg(Proto.T.PHONE_SOUND_STATE, "on" to (on && running?.appTarget == null), "waiting" to (wanted && running == null), "error" to error, "codec" to (running?.codec ?: "")))
+        }
     }
 }
 
@@ -138,10 +181,11 @@ class SoundActivity : Activity() {
 // wanted any more, the grant ends with the service.
 class SoundService : Service() {
     private var projection: MediaProjection? = null
-    private var record: AudioRecord? = null
+    @Volatile private var record: AudioRecord? = null
     private var codecs: MediaCodec? = null
     @Volatile private var capturing = false
     @Volatile var codec = ""; private set
+    var appTarget: AppSoundTarget? = null; private set
     private var thread: Thread? = null
     private var screen: ScreenStreamer? = null
     private lateinit var core: Core
@@ -189,11 +233,13 @@ class SoundService : Service() {
     fun update() {
         val p = projection ?: return
         if (!core.sound.wanted && !core.mirror.wanted) { stopSelf(); return }
+        val target = core.sound.appTarget
+        if (record != null && (!core.sound.wanted || target != appTarget || !capturing)) endSound()
         if (core.sound.wanted && !capturing) {
-            try { beginSound(p); core.sound.ok() } catch (e: Exception) {
+            try { beginSound(p, target); core.sound.ok() } catch (e: Exception) {
                 Log.w("TwinDesk", "sound: ${e.message}"); endSound(); core.sound.failed(e.message ?: "couldn’t capture")
             }
-        } else if (!core.sound.wanted && capturing) endSound()
+        }
         val sc = screen ?: ScreenStreamer(this, p, core).also { screen = it }
         if (core.mirror.wanted && !sc.running) sc.start()
         else if (!core.mirror.wanted && sc.running) sc.stop()
@@ -213,19 +259,21 @@ class SoundService : Service() {
     }
 
     @Suppress("MissingPermission") // asked for in SoundActivity
-    private fun beginSound(p: MediaProjection) {
+    private fun beginSound(p: MediaProjection, target: AppSoundTarget?) {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             throw IllegalStateException("Allow the microphone permission for TwinDesk on the phone (Android asks it for any sound capture)")
-        val cfg = AudioPlaybackCaptureConfiguration.Builder(p)
+        val builder = AudioPlaybackCaptureConfiguration.Builder(p)
             .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
             .addMatchingUsage(AudioAttributes.USAGE_GAME)
             .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
-            .build()
+        if (target != null) builder.addMatchingUid(target.uid)
+        val cfg = builder.build()
         val fmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_IN_STEREO).build()
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         val r = AudioRecord.Builder().setAudioFormat(fmt).setBufferSizeInBytes(maxOf(min, FRAME * 4 * 8)).setAudioPlaybackCaptureConfig(cfg).build()
         if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); throw IllegalStateException("Android refused the sound capture") }
         record = r
+        appTarget = target
         // Opus (Android 10's own encoder); raw PCM where a phone has none.
         codecs = runCatching {
             MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_OPUS).apply {
@@ -238,24 +286,32 @@ class SoundService : Service() {
         codec = if (codecs != null) "opus" else "pcm"
         r.startRecording()
         capturing = true
-        Quiet.hush(core)
-        thread = Thread({ loop(r) }, "td-sound").apply { start() }
+        if (target == null) Quiet.hush(core)
+        val encoder = codecs
+        val encoding = codec
+        thread = Thread({ loop(r, encoder, encoding, target) }, "td-sound").apply { start() }
     }
 
-    private fun loop(r: AudioRecord) {
+    private fun loop(r: AudioRecord, encoder: MediaCodec?, encoding: String, target: AppSoundTarget?) {
         val pcm = ByteArray(FRAME * 4)
         val info = MediaCodec.BufferInfo()
         val out = JSONArray()
         var batched = 0
-        while (capturing) {
+        while (record === r && capturing) {
             var n = 0
-            while (n < pcm.size && capturing) {
+            while (n < pcm.size && record === r && capturing) {
                 val k = r.read(pcm, n, pcm.size - n)
-                if (k <= 0) { if (k < 0) capturing = false; break }
+                if (k <= 0) {
+                    if (k < 0 && record === r) {
+                        capturing = false
+                        if (target != null) mainExecutor.execute { if (core.sound.appTarget == target) core.sound.stopApp("This app’s audio cannot be captured") }
+                    }
+                    break
+                }
                 n += k
             }
-            if (n < pcm.size) continue
-            val c = codecs
+            if (n < pcm.size || record !== r) continue
+            val c = encoder
             if (c == null) out.put(Base64.encodeToString(pcm, Base64.NO_WRAP))
             else {
                 val i = c.dequeueInputBuffer(10_000)
@@ -277,21 +333,33 @@ class SoundService : Service() {
             // Two frames a message (40 ms): fewer messages, little delay.
             if (++batched < 2 || out.length() == 0) continue
             batched = 0
-            if (core.link.queued() < MAX_QUEUED) core.send(msg(Proto.T.PHONE_SOUND, "codec" to codec, "p" to JSONArray(out.toString())))
+            if (target != null && core.link.ble) { // the session fell back to Bluetooth: too slow for sound
+                mainExecutor.execute { core.sound.stopApp("App audio needs an Android phone connected over the network") }
+                return
+            }
+            if (record === r && core.link.queued() < MAX_QUEUED) {
+                val type = if (target == null) Proto.T.PHONE_SOUND else Proto.T.PHONE_APP_SOUND
+                val packet = msg(type, "codec" to encoding, "p" to JSONArray(out.toString()))
+                if (target != null) packet.put("id", target.id)
+                core.send(packet)
+            }
             while (out.length() > 0) out.remove(0)
         }
     }
 
     private fun endSound() {
-        if (capturing) Quiet.back(core)
+        if (record != null && appTarget == null) Quiet.back(core)
         capturing = false
+        val oldRecord = record
+        record = null
+        runCatching { oldRecord?.stop() }
         runCatching { thread?.join(500) }
         thread = null
-        runCatching { record?.stop() }
-        runCatching { record?.release() }
+        runCatching { oldRecord?.release() }
         runCatching { codecs?.stop() }
         runCatching { codecs?.release() }
-        record = null; codecs = null
+        codecs = null
+        appTarget = null
     }
 
     private fun end() {
@@ -331,7 +399,8 @@ object Quiet {
     fun on(core: Core) = core.store.flag("sound.quiet", true)
     fun setOn(core: Core, v: Boolean) {
         core.store.setFlag("sound.quiet", v)
-        if (SoundService.running?.soundOn == true) { if (v) hush(core) else back(core) }
+        val s = SoundService.running
+        if (s?.soundOn == true && s.appTarget == null) { if (v) hush(core) else back(core) } // one app's sound leaves the speaker alone
         core.changed()
     }
 

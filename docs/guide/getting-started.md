@@ -87,6 +87,11 @@ or the screen shows but taps are refused.
 
 The **full APK** includes notification access, texts and Accessibility. You can also install it from the computer over wireless debugging. An in-place install with the same signing key keeps settings and pairings.
 
+In an Android app window, use **Audio output** in the toolbar to choose **Phone**, the computer's
+default device, or an available speaker or headset. When Android prompts you, tap **Start** on the
+phone. Audio is captured from the mirrored app, and Android continues playback on the phone while
+sharing. Apps that disallow playback capture may be silent on the computer.
+
 ## iPhone or iPad without an app
 
 Turn on **TwinDesk Web** on a computer, then type `twindesk.local` in Safari on the iPhone and pair

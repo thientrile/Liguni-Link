@@ -26,3 +26,6 @@ body.sound #rail, body.netsound #rail, body.mic #rail, body.sound #b-rail, body.
 /* Windows' side panel takes Record from here: lit the same way. */
 body.recording .ctl[data-k="rec"] svg { stroke: #ff453a; }
 body.recording .ctl[data-k="rec"] .dot { fill: #ff453a; animation: td-rec 1.2s ease-in-out infinite; }
+
+#audio-output { -webkit-app-region: no-drag; color-scheme: light dark; flex: 0 1 auto; min-width: 40px; max-width: min(120px, 28vw); }
+#audio-output-status:not([hidden]) { position: absolute; top: 8px; left: 50%; translate: -50% 0; max-width: 85%; padding: 4px 9px; border-radius: 6px; color: white; background: #242424; pointer-events: none; z-index: 2; text-align: center; }

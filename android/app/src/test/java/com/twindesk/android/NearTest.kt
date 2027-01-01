@@ -142,14 +142,15 @@ class NearTest {
     }
 
     @Test fun whatIsRefusedAndHeld() {
-        for (t in listOf("phone.in", "phone.mirror.want", "adb.enable", "call.do", "sms.send", "sms.threads", "notif.reply", "cam.capture")) assertTrue(t, NearGate.refuses(t, true))
-        for (t in listOf("phone.mirror.want", "adb.enable", "cam.capture")) assertFalse("stopping $t goes through", NearGate.refuses(t, false))
+        for (t in listOf("phone.in", "phone.mirror.want", "phone.app.sound.want", "adb.enable", "call.do", "sms.send", "sms.threads", "notif.reply", "cam.capture")) assertTrue(t, NearGate.refuses(t, true))
+        for (t in listOf("phone.mirror.want", "phone.app.sound.want", "adb.enable", "cam.capture")) assertFalse("stopping $t goes through", NearGate.refuses(t, false))
         for (t in listOf("clip.set", "near.key", "hub.policy", "notif.dismiss", "phone.sound.want", "file.offer")) assertFalse(t, NearGate.refuses(t, true))
         assertTrue(NearGate.holds("notif", "", hold = true, screen = false))
         assertFalse(NearGate.holds("notif", "", hold = false, screen = true))
         assertTrue(NearGate.holds("call.state", "ringing", hold = true, screen = false))
         assertFalse("a call's end is told", NearGate.holds("call.state", "idle", hold = true, screen = true))
         assertTrue(NearGate.holds("sms.new", "", hold = false, screen = true))
+        assertTrue(NearGate.holds("phone.app.sound", "", hold = false, screen = true))
         assertFalse(NearGate.holds("near.state", "", hold = true, screen = true))
     }
 

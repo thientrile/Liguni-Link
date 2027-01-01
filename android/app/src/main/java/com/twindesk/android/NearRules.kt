@@ -180,15 +180,16 @@ object NearGate {
     // From the computer: the phone's screen, camera, typing and mouse, app windows (all these through
     // wireless debugging too), texts and calls.
     private val IN = setOf(
-        "phone.in", "phone.input.ask", "phone.send", "phone.mirror.want", "cam.capture", "adb.enable",
+        "phone.in", "phone.input.ask", "phone.send", "phone.mirror.want", "phone.app.sound.want", "cam.capture", "adb.enable",
         "call.do", "call.log", "contacts", "contacts.dump", "sms.threads", "sms.thread", "sms.part", "sms.send",
         "notif.reply", "notif.act", "chat.pic", "calendar.events",
     )
     // on: the message starts something; one that stops it always goes through.
-    fun refuses(t: String, on: Boolean) = t in IN && (on || t !in setOf("phone.mirror.want", "cam.capture", "adb.enable"))
+    fun refuses(t: String, on: Boolean) = t in IN && (on || t !in setOf("phone.mirror.want", "phone.app.sound.want", "cam.capture", "adb.enable"))
 
     // To the computer. Hold: notifications, chats, texts and a call. The screen's switch alone: what texts say.
     fun holds(t: String, callState: String, hold: Boolean, screen: Boolean): Boolean = when (t) {
+        "phone.app.sound" -> screen
         "notif" -> hold
         "call.state" -> hold && callState != "idle" // a call that ended is always told
         "chat.conv", "sms.new", "sms.threads", "sms.thread", "sms.part", "contacts", "contacts.dump", "call.log" ->

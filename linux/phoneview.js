@@ -13,6 +13,7 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const { EventEmitter } = require('events');
 const P = require('../shared/protocol.js');
+const { MirrorAppAudio } = require('../shared/mirror-app-audio.js');
 require('../shared/viewer-close.js'); // Close in the middle of its window while there is no picture
 const I18n = require('../shared/i18n.js');
 const chat = require('../shared/phonechat');
@@ -37,6 +38,7 @@ class PhoneViews extends EventEmitter {
     Object.assign(this, { bridge, phone, getSettings, server, fileSend });
     this.views = new Map(); // id -> {id, kind, app, title, win, session, keys, size}
     bridge.views = this;
+    this.appAudio = new MirrorAppAudio(server, (v, type, data) => this._send(v, `phoneview:${type}`, data), () => bridge._sound(), () => phone.info);
     this.on('change', () => bridge._tellPhone()); // its Screen and Camera pages follow the windows here
     this.notified = null; // {pkg, name, at, unlocked}: a clicked notification's app, waiting to open (openNotified)
     // The app in front on the phone, which its Accessibility says (the full app): Enter in a chat
@@ -81,6 +83,7 @@ class PhoneViews extends EventEmitter {
       const v = [...this.views.values()].find((x) => x.win && !x.win.isDestroyed() && x.win.webContents === e.sender);
       if (v && this.saver.handle(v.id, m)) return;
       if (v && m && m.t === 'tray') return this._tray(v, m);
+      if (v && m?.t === 'appAudio') return this.appAudio[m.on === true ? 'start' : 'keepOnPhone'](v, this.screenWithSound, m.n);
       if (v && m && typeof m === 'object') this._input(v, m);
     });
     // Files dropped on a phone window go to the phone (its Downloads).
@@ -421,7 +424,7 @@ class PhoneViews extends EventEmitter {
   }
 
   get screenWithSound() {
-    return [...this.views.values()].some((v) => v.kind === 'screen' && v.session && v.session.opts.audio);
+    return [...this.views.values()].some((v) => v.kind === 'screen' && v.session && !v.session.closed && v.session.opts.audio);
   }
 
   _i18n() {
@@ -447,7 +450,7 @@ class PhoneViews extends EventEmitter {
     });
     const v = { id, kind, app, title, win, sink, native, net, relay, usb, session: null, keys: new KeyState(), eaten: new Set(), size: null, stage: kind === 'app' ? { w: width, h: height - 32 } : null, lastDisplay: null, started: false, ready: false, queue: [] };
     this.views.set(id, v);
-    win.loadFile(path.join(__dirname, 'phoneview.html'), { query: { kind, title, titleKey, titleName, ...(kind === 'mic' ? { sink, virtual: process.platform === 'linux' ? '1' : '' } : {}), language: this._i18n().locale } });
+    win.loadFile(path.join(__dirname, 'phoneview.html'), { query: { kind, title, titleKey, titleName, ...(app && app.includes('@') ? { profile: '1' } : {}), ...(kind === 'mic' ? { sink, virtual: process.platform === 'linux' ? '1' : '' } : {}), language: this._i18n().locale } });
     if (kind === 'screen' || kind === 'camera') {
       win.on('resize', () => this._resized(v));
     }
@@ -488,6 +491,7 @@ class PhoneViews extends EventEmitter {
       win.on('show', () => this.emit('change'));
     }
     win.on('closed', () => {
+      this.appAudio.stop(v);
       if (v.moveTimer) clearTimeout(v.moveTimer);
       if (v.h264) v.h264.close();
       if (v.session) v.session.stop();
@@ -566,6 +570,7 @@ class PhoneViews extends EventEmitter {
     if (v.native) s.on('waiting', () => this._send(v, 'phoneview:status', { error: 'Tap Start on the phone to share its screen', errorKey: 'Tap Start on the phone to share its screen' }));
     if (via === 'wifi' && s.opts) s.opts.opus = true;
     v.session = s;
+    if (v.kind === 'screen' && s.opts?.audio) this.appAudio.stop(undefined, 'The screen mirror is playing audio');
     s.on('size', (size) => {
       v.size = size;
       this.emit('focus'); // a focused window that now shows the phone: its edges stop crossing
@@ -593,6 +598,7 @@ class PhoneViews extends EventEmitter {
     s.on('audioCodec', (c) => { if (c <= 1 && s.opus && (v.kind === 'sound' || v.kind === 'mic')) this.close(v.id); }); // opened again, raw, by the bridge's next look
     s.on('closed', (why, metadata) => {
       if (v.session !== s) return; // one a flip replaced
+      this.appAudio.stop(v);
       setImmediate(() => this.emit('focus')); // closed (s.closed set): the edges cross again
       this._send(v, 'phoneview:status', { closed: why, closedKey: metadata && metadata.messageKey, closedVars: metadata && metadata.messageVars });
       if (v.kind === 'camera' && why !== 'stopped') {
@@ -609,6 +615,7 @@ class PhoneViews extends EventEmitter {
     if (v.app) setTimeout(() => live() && require('../shared/appstart.js').startApp(s, { adb: this.bridge.adb, serial, maker: ((this.phone && this.phone.info) || {}).maker, app: v.app, live, fail: (key) => this._send(v, 'phoneview:status', { error: key, errorKey: key }) }), 300); // full screen on HyperOS (#265)
     this._send(v, 'phoneview:status', { ready: true, via });
     this._send(v, 'phoneview:opts', this._opts(v));
+    this.appAudio.tellWhole(v);
   }
 
   // The window's switches as they are now (its controls light up).

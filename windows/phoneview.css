@@ -39,3 +39,8 @@ body.sound #bar, body.sound #panel, body.netsound #bar, body.netsound #panel { d
 /* Fullscreen: only the picture, as large as it fits, black around it. */
 body.full #bar, body.full #panel { display: none !important; }
 body.full #stage { top: 0; right: 0; bottom: 0; }
+/* A narrow window has no room for both beside Windows' own buttons: the sound's picker takes the place of how the picture comes. */
+@media (max-width: 440px) {
+  #audio-output { width: 42px; }
+  #bar:has(#audio-output:not([hidden])) #via { display: none; }
+}

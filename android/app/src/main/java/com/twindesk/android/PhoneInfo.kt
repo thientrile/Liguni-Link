@@ -147,7 +147,7 @@ class PhoneInfo(core: Core) : Feature(core) {
                 "colors" to jsonArray(colors()), "display" to display(), "dnd" to core.dnd.on,
                 "listener" to if (core.notifs.allowedButUnbound) "unbound" else "", // the computer gives the access again (shared/listenerfix.js)
                 // This app's version and what it can do that older ones can't (the computer picks by them).
-                "app" to BuildConfig.VERSION_NAME, "caps" to jsonArray(CAPS + if (PhoneDrive.supported && core.moduleOn("files")) listOf("drive") else emptyList()),
+                "app" to BuildConfig.VERSION_NAME, "caps" to jsonArray(CAPS + listOfNotNull("drive".takeIf { PhoneDrive.supported && core.moduleOn("files") }, "app.sound".takeIf { core.moduleOn("sound") })),
             )
             val key = m.toString()
             if (withWallpaper && !core.link.ble) wallpaperImage()?.let { m.put("wallpaper", it) } // too big for Bluetooth

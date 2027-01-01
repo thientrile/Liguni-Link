@@ -291,7 +291,8 @@ class Near(core: Core) : Feature(core) {
     // Every message from the computer: true refuses it. What waits for an answer gets one.
     fun refuses(t: String, m: JSONObject): Boolean {
         val id = hostId
-        if (!running || !screen(id) || !NearGate.refuses(t, m.optBoolean("on", true)) || near()) return false
+        val on = if (t == Proto.T.PHONE_APP_SOUND_WANT) m.optString("pkg").isNotEmpty() else m.optBoolean("on", true)
+        if (!running || !screen(id) || !NearGate.refuses(t, on) || near()) return false
         val why = "Your phone isn’t near this computer"
         when (t) {
             Proto.T.CALL_DO -> core.send(msg(Proto.T.CALL_DONE, "a" to m.str("a", 20), "ok" to false, "error" to why))
@@ -299,6 +300,7 @@ class Near(core: Core) : Feature(core) {
             "chat.pic" -> core.send(msg("chat.picd", "ref" to m.str("ref", 60), "ok" to false, "opened" to false, "error" to why))
             ContactsDump.T -> core.send(msg(t, "ref" to m.str("ref", 40), "error" to "away"))
             Proto.T.ADB_ENABLE -> core.adb.sendState()
+            Proto.T.PHONE_APP_SOUND_WANT -> core.send(msg(Proto.T.PHONE_APP_SOUND_STATE, "id" to m.str("id", 24), "error" to why))
         }
         return true
     }
@@ -347,6 +349,7 @@ class Near(core: Core) : Feature(core) {
     // windows and camera go through it) goes off, when TwinDesk may switch it.
     private fun shut() {
         if (core.mirror.wanted) core.mirror.off()
+        core.sound.stopApp("Your phone isn’t near this computer")
         CaptureActivity.running?.end(tell = true)
         shutAdb()
     }
