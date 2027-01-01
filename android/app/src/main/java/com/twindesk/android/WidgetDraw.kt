@@ -54,7 +54,7 @@ object WidgetDraw {
     private const val ICON_PX = 64
 
     private fun vector(name: String): ImageVector? = if (name.startsWith("deck/")) DeckCatalog.symbol(name.removePrefix("deck/")) else when (name) {
-        "lock" -> Ico.lock; "sleep" -> Ico.sleep; "bell" -> Ico.bell; "playpause" -> Ico.playPause; "prev" -> Ico.prev; "next" -> Ico.next
+        "lock" -> Ico.lock; "lockOpen" -> Ico.lockOpen; "sleep" -> Ico.sleep; "bell" -> Ico.bell; "playpause" -> Ico.playPause; "prev" -> Ico.prev; "next" -> Ico.next
         "touchpad" -> Ico.touchpad; "display" -> Ico.display; "deck" -> Ico.deck; "clipboard" -> Ico.clipboard; "send" -> Ico.send; "camera" -> Ico.camera
         "dnd" -> Ico.dnd; "media" -> Ico.media; "link" -> Ico.link; "phone" -> Ico.phone; "shield" -> Ico.shield; "general" -> Ico.general; "files" -> Ico.files
         else -> null
@@ -324,8 +324,8 @@ object WidgetDraw {
         head(p, root, p.h >= 100, name)
         val u = p.s.unlock ?: return
         val reason = unlockReason(u, name, p.s.off)
-        // Never a lock that looks live: the same picture for both, the past, and when.
-        was(p, root, "shield", unlockTitle(u), if (p.h >= 100) reason else dated(name, reason, false).let { if (p.h < 64) it.replace("\n", ", ") else it })
+        // The lock as the computer last said it was; the words keep it in the past, and when.
+        was(p, root, unlockIcon(u), unlockTitle(u), if (p.h >= 100) reason else dated(name, reason, false).let { if (p.h < 64) it.replace("\n", ", ") else it })
         // Also "was unlocked": it may be locked by now. The tap finds out (WidgetUnlockActivity).
         if (u == UnlockState.LOCKED || u == UnlockState.UNLOCKED) p.tap(root, android.R.id.background, "unlock")
         else if (u == UnlockState.OFF_HERE) p.open(root, android.R.id.background, "General")

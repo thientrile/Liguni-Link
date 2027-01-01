@@ -157,6 +157,11 @@ fun unlockTitle(s: UnlockState) = when (s) {
     UnlockState.UNLOCKED -> tr("Was unlocked")
     else -> tr("Wasn’t available")
 }
+fun unlockIcon(s: UnlockState) = when (s) {
+    UnlockState.LOCKED -> "lock"
+    UnlockState.UNLOCKED -> "lockOpen"
+    else -> "shield"
+}
 // off: the computer's own reason (OFF_THERE).
 fun unlockReason(s: UnlockState, name: String, off: String) = when (s) {
     UnlockState.LOCKED, UnlockState.UNLOCKED -> tr("Tap to check and unlock with your fingerprint")

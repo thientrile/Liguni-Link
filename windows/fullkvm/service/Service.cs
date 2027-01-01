@@ -955,14 +955,14 @@ namespace TwinDesk.FullKvm
         [DllImport("wtsapi32.dll", SetLastError = true)] static extern bool WTSQuerySessionInformation(IntPtr server, uint session, int cls, out IntPtr buf, out int bytes);
         [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr p);
 
-        // Whether that session is locked (WTSSessionInfoEx's SessionFlags: WTS_SESSIONSTATE_LOCK = 0).
+        // Whether that session is locked (WTSSessionInfoEx's SessionFlags, at 16 after the session state: WTS_SESSIONSTATE_LOCK = 0).
         public static bool SessionLocked(uint session)
         {
             if (session == 0xFFFFFFFF) return false;
             IntPtr buf;
             int bytes;
             if (!WTSQuerySessionInformation(IntPtr.Zero, session, 25 /* WTSSessionInfoEx */, out buf, out bytes)) return false;
-            try { return bytes >= 16 && Marshal.ReadInt32(buf, 0) == 1 && Marshal.ReadInt32(buf, 12) == 0; }
+            try { return bytes >= 20 && Marshal.ReadInt32(buf, 0) == 1 && Marshal.ReadInt32(buf, 16) == 0; }
             finally { WTSFreeMemory(buf); }
         }
 

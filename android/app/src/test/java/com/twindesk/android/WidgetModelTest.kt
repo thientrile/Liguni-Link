@@ -93,6 +93,11 @@ class WidgetModelTest {
         assertEquals("$at\nDesk", dated(at, "Desk", false)); assertEquals("$at, Desk", dated(at, "Desk", true)); assertEquals(at, dated(at, "", true))
     }
 
+    @Test fun unlockShowsTheLockAsItWas() {
+        assertEquals("lock", unlockIcon(UnlockState.LOCKED)); assertEquals("lockOpen", unlockIcon(UnlockState.UNLOCKED))
+        for (s in UnlockState.entries - setOf(UnlockState.LOCKED, UnlockState.UNLOCKED)) assertEquals("$s", "shield", unlockIcon(s))
+    }
+
     @Test fun unlockNeverLooksLive() {
         assertEquals("Was locked", unlockTitle(UnlockState.LOCKED)); assertEquals("Was unlocked", unlockTitle(UnlockState.UNLOCKED))
         for (s in UnlockState.entries) {
