@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -38,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,15 +108,16 @@ fun NotifAppsCard(core: Core, name: String) {
     val allow = n.allowMode
     val screen = n.screenMode
     val shown = if (all || q.isNotBlank()) list else list.take(FIRST)
-    MacCard(tr("Share notifications when")) {
+    MacCard(tr("Share notifications when"), modifier = Modifier.selectableGroup()) {
         val options = listOf(
             NotificationScreen.ALWAYS to tr("Always"),
             NotificationScreen.OFF to tr("Screen is off"),
             NotificationScreen.ON to tr("Screen is on"),
         )
         options.forEachIndexed { i, (mode, label) ->
-            val pick = { n.setScreenMode(mode.key) }
-            MacRow(label, first = i == 0, onClick = pick) { RadioButton(selected = screen == mode, onClick = null) }
+            val selected = screen == mode
+            val row = Modifier.selectable(selected, role = Role.RadioButton) { n.setScreenMode(mode.key) }
+            MacRow(label, first = i == 0, modifier = row) { RadioButton(selected = selected, onClick = null) }
         }
     }
     MacCard(tr("Apps"), action = {

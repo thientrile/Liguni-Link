@@ -194,6 +194,10 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
   for (const id of ['missing', 'other', 'unknown']) {
     await assert.rejects(cap('phone.notifications.open', id, 'phone1'), /notification is gone/);
   }
+  for (const id of [undefined, null, '', ' ', 1]) {
+    await assert.rejects(cap('phone.notifications.open', id, 'phone1'), /notification ID is required/);
+  }
+  await assert.rejects(cap('phone.notifications.open'), /notification ID is required/);
   assert.strictEqual(opened.length, 2);
   await assert.rejects(cap('phone.notifications.open', 'n1', 'phone9'), /isn’t connected/);
   settings.notifs.receive = false;

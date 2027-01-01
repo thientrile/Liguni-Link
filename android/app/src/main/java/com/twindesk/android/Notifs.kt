@@ -51,7 +51,10 @@ class Notifs(core: Core) : Feature(core) {
     val screenMode get() = NotificationScreen.from(core.store.prefsString("notifs.screen", ""))
 
     fun setScreenMode(key: String) {
-        core.store.setPrefsString("notifs.screen", NotificationScreen.from(key).key)
+        val mode = NotificationScreen.from(key)
+        if (mode == screenMode) return
+        core.store.setPrefsString("notifs.screen", mode.key)
+        core.nearIf?.clearHeldNotifications()
         core.changed()
     }
 

@@ -309,6 +309,10 @@ class Near(core: Core) : Feature(core) {
         return NearGate.holds(m.optString("t"), m.optString("state"), h, s) && !near()
     }
 
+    fun clearHeldNotifications() {
+        synchronized(held) { held.clear() }
+    }
+
     // Notifs: is this one kept here (and remembered, for coming back)?
     fun holdsNotif(k: String, postedAt: Long): Boolean {
         if (!running || !hold(hostId) || near()) return false
