@@ -42,7 +42,7 @@ class MirrorAppAudio {
   setWhole(on, views) {
     if (this.whole === on) return;
     this.whole = on;
-    for (const view of views) this.tellWhole(view);
+    for (const view of views.values()) this.tellWhole(view);
   }
 
   tellWhole(view) {

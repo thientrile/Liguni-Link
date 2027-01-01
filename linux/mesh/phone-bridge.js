@@ -245,7 +245,7 @@ class PhoneBridge extends EventEmitter {
     if (!this.views) return;
     const c = this.server.current;
     const want = isPhone(c) && !!this.getSettings().audio.receive && !this.views.screenWithSound && !this.views.appAudio?.holds;
-    this.views.appAudio?.setWhole(want || this.views.screenWithSound, this.views.views.values());
+    this.views.appAudio?.setWhole(want || this.views.screenWithSound, this.views.views);
     const adb = this.state === 'ready';
     const mode = this.soundMode;
     const viaNet = mode === 'native' || (mode === 'auto' && (!adb || this.netSound.on));

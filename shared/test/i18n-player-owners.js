@@ -65,7 +65,7 @@ for (const [preference, system, expected] of [['zh-CN', 'en-US', 'zh-CN'], ['en'
       server: { current: { name: 'Remote {name} $&' } }, link: { snapshot: () => ({ link: {} }) },
       wins: new Map([[1, { win: new f.electron.BrowserWindow() }]]), views: new Map(), list: [], apps: file === 'windows/screen.js' ? null : [],
       bridge: { serial: 'test' }, _dress() {}, _limit() {}, _title: () => 'Remote {name} $&', _popupBounds: () => ({}),
-      _send() {}, _opts: () => ({}), _start: async () => {}, emit() {}, onChange() {},
+      _send() {}, appAudio: { tellWhole() {} }, _opts: () => ({}), _start: async () => {}, emit() {}, onChange() {},
     });
     owner[method]({ wid: 2, owner: 1, id: 'app', w: 640, h: 480, scale: 1, kind: 'screen', title: 'Remote {name} $&', width: 640, height: 480 });
     const loaded = f.windows.at(-1).loaded;
