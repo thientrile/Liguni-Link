@@ -539,17 +539,19 @@ for (const p of ['kvm.mouse', 'kvm.keyboard', 'clipboard.receive', 'audio.receiv
       if (serial < minSerial) throw new Error('stale catalog');
       return { serial, plugins: [] };
     };
-    require('../plugin-store.js').fetchIndex = fetchIndex;
+    const store = require('../plugin-store.js');
+    store.fetchIndex = fetchIndex;
     await checkStore();
     const saved = () => JSON.parse(fs.readFileSync(config, 'utf8'));
-    assert.strictEqual(saved().serial, 41, 'a legacy serial cannot block the new store');
+    assert.strictEqual(saved().storeSerials[store.KEY], 41, 'a legacy serial cannot block the new store');
+    assert.strictEqual(saved().serial, 100, 'the previous app can still reopen its store');
     assert.strictEqual(saved().installed.full.on, false, 'the migration preserves installed plugins');
     serial = 40;
     start();
     require('../plugin-store.js').fetchIndex = fetchIndex;
     await checkStore();
     assert.deepStrictEqual(floors, [0, 41]);
-    assert.strictEqual(saved().serial, 41, 'the new store cannot roll back');
+    assert.strictEqual(saved().storeSerials[store.KEY], 41, 'the new store cannot roll back');
     Module._load = load;
   }
   console.log('plugins-v2: ok');
