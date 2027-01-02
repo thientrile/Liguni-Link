@@ -97,6 +97,7 @@ const { runInNewContext } = require('node:vm');
 async function picker() {
   const window = {};
   const menu = {
+    querySelectorAll: () => [],
     options: [],
     replaceChildren() { this.options = []; },
     add(option) { this.options.push(option); },
@@ -121,7 +122,7 @@ async function picker() {
   const api = { send: (m) => { outputRequests.push(m.on); pick = m.n; }, on: (_type, fn) => { tell = fn; } };
   runInNewContext(readFileSync(require.resolve('../mirror-audio-output.js'), 'utf8'), {
     window, document: { getElementById: (id) => nodes[id] },
-    navigator: { mediaDevices }, AudioContext,
+    navigator: { mediaDevices }, AudioContext, setTimeout: queueMicrotask,
     Option: class { constructor(text, value) { Object.assign(this, { text, value }); } },
   });
   const output = window.mirrorAudioOutput({ api, kind: 'app', i18n, focus });

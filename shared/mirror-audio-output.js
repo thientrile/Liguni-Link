@@ -25,7 +25,7 @@ window.mirrorAudioOutput = ({ api, kind, i18n, focus }) => {
     status.textContent = key ? i18n.t(key, vars) : '';
   };
   const render = () => {
-    menu.replaceChildren();
+    menu.replaceChildren(...menu.querySelectorAll('button')); // its face (phoneview.html) stays, the outputs are new
     const add = (label, value) => menu.add(new Option(label, value));
     if (app) add(i18n.t('Phone'), phone);
     if (selected === every) add(i18n.t('Play phone sound here'), every);
@@ -82,7 +82,7 @@ window.mirrorAudioOutput = ({ api, kind, i18n, focus }) => {
       api.send({ t: 'appAudio', on, n: ++pick });
     }
     void apply();
-    focus(); // typing goes to the phone again
+    setTimeout(focus); // typing goes to the phone again: the list, closing, hands the keys back to its button
   };
   // While it is in use its keys and clicks are its own, not the phone's.
   for (const type of ['keydown', 'keyup', 'pointerup']) menu.addEventListener(type, (e) => e.stopPropagation());
