@@ -27,5 +27,24 @@ body.sound #rail, body.netsound #rail, body.mic #rail, body.sound #b-rail, body.
 body.recording .ctl[data-k="rec"] svg { stroke: #ff453a; }
 body.recording .ctl[data-k="rec"] .dot { fill: #ff453a; animation: td-rec 1.2s ease-in-out infinite; }
 
-#audio-output { -webkit-app-region: no-drag; color-scheme: light dark; flex: 0 1 auto; min-width: 40px; max-width: min(120px, 28vw); }
+/* Where the sound plays: a button of the title bar, and its list as TwinDesk's menus (shared/ui-look.css). */
+#audio-output, #audio-output::picker(select) { appearance: base-select; }
+#audio-output {
+  -webkit-app-region: no-drag; flex: 0 1 auto; min-width: 0; max-width: min(180px, 32vw); height: 24px; min-height: 0; box-sizing: border-box; margin-left: 6px; padding: 0 7px;
+  align-items: center; gap: 5px; border: 0; border-radius: 6px; background: none; color: var(--text, #f5f5f7); font: inherit; font-size: 12px; outline: none;
+}
+#audio-output:is(:hover, :open) { background: var(--hover, rgba(255, 255, 255, 0.1)); }
+#audio-output:focus-visible { box-shadow: 0 0 0 2px #0a84ff; }
+#audio-output button { display: flex; align-items: center; gap: 5px; min-width: 0; }
+#audio-output svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#audio-output selectedcontent { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#audio-output::picker-icon { content: ''; flex: none; width: 5px; height: 5px; margin: -3px 2px 0 1px; border: solid var(--muted, #98989d); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+#audio-output::picker(select) {
+  box-sizing: border-box; width: max-content; max-width: min(320px, calc(100vw - 16px)); margin-top: 5px; padding: 5px; scrollbar-width: thin;
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #262629; color: var(--text, #f5f5f7); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+#audio-output option { min-height: 30px; box-sizing: border-box; padding: 4px 9px; gap: 8px; border-radius: 8px; white-space: normal; outline: none; }
+#audio-output option:is(:hover, :focus-visible) { background: var(--hover, rgba(255, 255, 255, 0.1)); }
+#audio-output option::checkmark { color: #0a84ff; }
+body:has(#audio-output:open) #stage { pointer-events: none; } /* the click that closes the list is not a tap on the phone */
 #audio-output-status:not([hidden]) { position: absolute; top: 8px; left: 50%; translate: -50% 0; max-width: 85%; padding: 4px 9px; border-radius: 6px; color: white; background: #242424; pointer-events: none; z-index: 2; text-align: center; }
